@@ -1,12 +1,12 @@
 from privacy_fixture import open_app
-"""Regression for full music, middle-start blurred hints and Anidle clue stages."""
+"""Regression for full music, middle-start blurred hints and Gamedle clue stages."""
 from pathlib import Path
 import json,re,urllib.request,os
 from playwright.sync_api import sync_playwright,expect
 ROOT=Path(__file__).resolve().parents[1];PACK=json.loads((ROOT/'data/pool.json').read_text(encoding='utf-8'));ANIME={a['id']:a for a in PACK['anime']}
-URL=os.environ.get('ANILOOP_URL','http://localhost:8097')
+URL=os.environ.get('GAMELOOP_URL','http://localhost:8097')
 def click(p,a):p.locator(f'[data-action="{a}"]:visible').first.click()
-def state(p):return p.evaluate("JSON.parse(localStorage.getItem('aniloop-state-v1'))")
+def state(p):return p.evaluate("JSON.parse(localStorage.getItem('gameloop-state-v1'))")
 def game(p,c):return state(p)['infinity']['games'][c]
 def submit(p,title):
  p.locator('#answer').fill(title);p.locator('form[data-form="anidle"] button[type=submit],form[data-form="anime"] button[type=submit]').click()

@@ -23,7 +23,7 @@ class Friends:
             db.execute('BEGIN IMMEDIATE')
             if action=='request':
                 name=payload.get('username','')
-                if not isinstance(name,str) or not re.fullmatch(r'[A-Za-z0-9_\-]{3,24}',name):raise APIError('Enter an exact AniLoop username.')
+                if not isinstance(name,str) or not re.fullmatch(r'[A-Za-z0-9_\-]{3,24}',name):raise APIError('Enter an exact GameLoop username.')
                 target=db.execute('SELECT id FROM users WHERE username=?',(name,)).fetchone()
                 if not target:raise APIError('No player has that username.',404)
                 other=target['id']

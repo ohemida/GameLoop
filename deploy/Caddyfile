@@ -10,7 +10,7 @@
 	}
 }
 
-{$ANILOOP_SITE} {
+{$GAMELOOP_SITE} {
 	# No access log: avoid storing visitor IPs, URLs or cookies by default.
 	request_body {
 		max_size 1MB

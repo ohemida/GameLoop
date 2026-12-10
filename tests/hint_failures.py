@@ -4,7 +4,7 @@ from pathlib import Path
 import json,os
 from playwright.sync_api import sync_playwright,expect
 ROOT=Path(__file__).resolve().parents[1]
-URL=os.environ.get('ANILOOP_URL','http://localhost:8097')
+URL=os.environ.get('GAMELOOP_URL','http://localhost:8097')
 with sync_playwright() as pw:
     browser=pw.chromium.launch(headless=True)
     page=browser.new_page(viewport={'width':1100,'height':900})
@@ -12,7 +12,7 @@ with sync_playwright() as pw:
     open_app(page,URL);page.locator('.hero').wait_for()
     entries=json.loads((ROOT/'data/pool.json').read_text(encoding='utf-8'))['anime']
     target=next(a for a in entries if (a.get('ending') or {}).get('video','').startswith('assets/media/'))
-    page.evaluate('''id=>{const state=JSON.parse(localStorage.getItem('aniloop-state-v1'));state.infinity.games.ending.questions[0]=id;localStorage.setItem('aniloop-state-v1',JSON.stringify(state));}''',target['id'])
+    page.evaluate('''id=>{const state=JSON.parse(localStorage.getItem('gameloop-state-v1'));state.infinity.games.ending.questions[0]=id;localStorage.setItem('gameloop-state-v1',JSON.stringify(state));}''',target['id'])
     page.route('**/api/hints',lambda route:route.fulfill(status=501,body='Unsupported method'))
     page.reload();page.locator('[data-action="play:ending"]:visible').first.click()
     page.locator('[data-action="hint:1"]').click()
@@ -42,7 +42,7 @@ with sync_playwright() as pw:
     page.locator('.hint-error button').first.click()
     page.wait_for_function('()=>document.querySelector(".quiz-video").readyState>=2')
     expect(page.locator('#answer')).to_have_value('Unfinished answer')
-    state=page.evaluate("JSON.parse(localStorage.getItem('aniloop-state-v1'))")
+    state=page.evaluate("JSON.parse(localStorage.getItem('gameloop-state-v1'))")
     assert state['infinity']['games']['ending']['hints']==[1]
     expect(page.locator('.hint-error')).to_have_count(0)
     browser.close()

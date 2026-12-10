@@ -2,7 +2,7 @@
   {
     "id": "2000s-classics",
     "name": "2000s classics",
-    "description": "Anime released from 2000 to 2009.",
+    "description": "Games released from 2000 to 2009.",
     "filters": {
       "yearMin": 2000,
       "yearMax": 2009
@@ -10,29 +10,35 @@
     "ranked": true
   },
   {
-    "id": "shonen",
-    "name": "Shonen",
-    "description": "Anime tagged Shounen.",
+    "id": "open-world",
+    "name": "Open worlds",
+    "description": "Games tagged open world.",
     "filters": {
-      "tags": ["Shounen"]
+      "tags": [
+        "Open world"
+      ]
     },
     "ranked": true
   },
   {
-    "id": "madhouse",
-    "name": "Madhouse spotlight",
-    "description": "Anime produced by Madhouse.",
+    "id": "horror",
+    "name": "Horror nights",
+    "description": "Games tagged horror.",
     "filters": {
-      "studios": ["Madhouse"]
+      "tags": [
+        "Horror"
+      ]
     },
     "ranked": true
   },
   {
-    "id": "manga-adaptations",
-    "name": "Manga adaptations",
-    "description": "Anime adapted from manga.",
+    "id": "sci-fi",
+    "name": "Sci-fi frontiers",
+    "description": "Games tagged science fiction.",
     "filters": {
-      "sources": ["Manga"]
+      "tags": [
+        "Science fiction"
+      ]
     },
     "ranked": true
   }

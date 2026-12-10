@@ -46,12 +46,12 @@ def build(output=OUTPUT):
     (output/'data/pool.json').write_text(json.dumps(pool,ensure_ascii=False,separators=(',',':')),encoding='utf-8')
     shutil.copy2(ROOT/'data/media-index.json',output/'data/media-index.json')
     shutil.copy2(ROOT/'data/media-sources.json',output/'data/media-sources.json')
-    runtime={'mode':'supabase','supabaseUrl':config['url'],'publishableKey':config['publishableKey'],'functionUrl':config['url'].rstrip('/')+'/functions/v1/aniloop','videoHintsEnabled':False}
+    runtime={'mode':'supabase','supabaseUrl':config['url'],'publishableKey':config['publishableKey'],'functionUrl':config['url'].rstrip('/')+'/functions/v1/gameloop','videoHintsEnabled':False}
     (output/'assets/runtime-config.js').write_text('export const runtimeConfig=Object.freeze('+json.dumps(runtime,separators=(',',':'))+');\n',encoding='utf-8')
     (output/'.nojekyll').write_text('',encoding='utf-8')
     # Never copy game DBs, account/session data, local media, caches, or service keys.
     hint_count=sum(1 for p in (ROOT/'.tools/hint-cache').glob('*.mp4')) if (ROOT/'.tools/hint-cache').exists() else 0
-    status={'artifact':'github-pages-supabase-static','pythonRuntimeRequired':False,'edgeFunction':'supabase/functions/aniloop','databaseMigration':'supabase/cloud_runtime.sql','protectedVideoHints':'not bundled; no original or unblurred video is exposed','cachedLocalVideoDerivatives':hint_count,'requiresSupabaseFunctionDeployment':True}
+    status={'artifact':'github-pages-supabase-static','pythonRuntimeRequired':False,'edgeFunction':'supabase/functions/gameloop','databaseMigration':'supabase/cloud_runtime.sql','protectedVideoHints':'not bundled; no original or unblurred video is exposed','cachedLocalVideoDerivatives':hint_count,'requiresSupabaseFunctionDeployment':True}
     (output/'BUILD_STATUS.json').write_text(json.dumps(status,indent=2)+'\n',encoding='utf-8')
     print(f'Python-free Pages bundle created at {output} ({sum(p.stat().st_size for p in output.rglob("*") if p.is_file()):,} bytes).')
     print(f'Supabase Edge Function required. {hint_count} protected video derivatives exist in the private local cache but are not published by this build.')

@@ -10,18 +10,18 @@ const anon =
   Deno.env.get('SUPABASE_ANON_KEY') || Deno.env.get('SUPABASE_PUBLISHABLE_KEY') || publishableKeys.default || '';
 const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || secretKeys.default || '';
 const allowed = new Set(
-  (Deno.env.get('ANILOOP_ALLOWED_ORIGINS') || 'https://ohemida.github.io,http://localhost:8098')
+  (Deno.env.get('GAMELOOP_ALLOWED_ORIGINS') || 'https://ohemida.github.io,http://localhost:8098')
     .split(',')
     .map((x) => x.trim())
     .filter(Boolean),
 );
 const repository = new CloudRepository(url, serviceKey);
 const openaiKey = Deno.env.get('OPENAI_API_KEY') || '';
-const reminderKey = Deno.env.get('ANILOOP_REMINDER_JOB_KEY') || '';
+const reminderKey = Deno.env.get('GAMELOOP_REMINDER_JOB_KEY') || '';
 const vapid = {
-  publicKey: Deno.env.get('ANILOOP_VAPID_PUBLIC_KEY') || '',
-  privateKey: Deno.env.get('ANILOOP_VAPID_PRIVATE_KEY') || '',
-  subject: 'mailto:dailyaniloop@gmail.com',
+  publicKey: Deno.env.get('GAMELOOP_VAPID_PUBLIC_KEY') || '',
+  privateKey: Deno.env.get('GAMELOOP_VAPID_PRIVATE_KEY') || '',
+  subject: 'mailto:dailygameloop@gmail.com',
 };
 // web-push is loaded lazily: a failure in that package must never stop the whole API from booting.
 let webpushModule: Promise<any> | null = null;
@@ -68,14 +68,14 @@ async function moderateImage(dataUrl: string) {
   return {status: blocked ? 'rejected' : 'approved', reason: null};
 }
 // The daily quiz seed is derived from this secret, so the daily cannot be
-// computed in the browser. Set ANILOOP_DAILY_SECRET to rotate it independently.
+// computed in the browser. Set GAMELOOP_DAILY_SECRET to rotate it independently.
 const service = new CloudService(repository, pool, {
-  dailySecret: Deno.env.get('ANILOOP_DAILY_SECRET') || serviceKey,
-  publicUrl: url ? url + '/functions/v1/aniloop' : '',
+  dailySecret: Deno.env.get('GAMELOOP_DAILY_SECRET') || serviceKey,
+  publicUrl: url ? url + '/functions/v1/gameloop' : '',
   moderateImage,
   reminders: {publicKey: vapid.publicKey, sender: vapid.privateKey && reminderKey ? sendReminder : null},
   moderationConfigured: !!openaiKey,
-  owners: (Deno.env.get('ANILOOP_OWNER_ID') || '')
+  owners: (Deno.env.get('GAMELOOP_OWNER_ID') || '')
     .split(',')
     .map((id) => id.trim())
     .filter(Boolean),
@@ -111,7 +111,7 @@ async function register(payload) {
   if (!/^[A-Za-z0-9_-]{43}$/.test(challenge))
     throw new GameError('Could not create a secure email confirmation link. Try again.');
   const qs = new URLSearchParams({
-    redirect_to: 'https://ohemida.github.io/AniLoop/',
+    redirect_to: 'https://ohemida.github.io/GameLoop/',
     code_challenge: challenge,
     code_challenge_method: 's256',
   });
@@ -181,11 +181,11 @@ Deno.serve(async (request) => {
     return service.mediaResponse(mediaPath[1]);
   }
   const origin = request.headers.get('Origin') || '';
-  const scheduledRequest = !origin && !!reminderKey && request.headers.get('X-AniLoop-Reminder-Key') === reminderKey;
+  const scheduledRequest = !origin && !!reminderKey && request.headers.get('X-GameLoop-Reminder-Key') === reminderKey;
   if (!scheduledRequest && !allowed.has(origin)) return json({error: 'This website origin is not allowed.'}, 403);
   const headers = cors(origin);
   if (request.method === 'OPTIONS') return new Response(null, {status: 204, headers});
-  if (request.method !== 'POST') return json({error: 'Use the AniLoop JSON API.'}, 405, headers);
+  if (request.method !== 'POST') return json({error: 'Use the GameLoop JSON API.'}, 405, headers);
   if (!url || !anon || !serviceKey)
     return json({error: 'Supabase Edge Function secrets are not configured.'}, 503, headers);
   if (Number(request.headers.get('Content-Length') || 0) > 1_100_000)
@@ -233,7 +233,7 @@ Deno.serve(async (request) => {
     )
       throw new GameError('Wrong method for this endpoint.', 405);
     if (route === '/api/reminders/deliver') {
-      if (!reminderKey || request.headers.get('X-AniLoop-Reminder-Key') !== reminderKey)
+      if (!reminderKey || request.headers.get('X-GameLoop-Reminder-Key') !== reminderKey)
         throw new GameError('Unauthorized reminder job.', 403);
       return json(await service.reminders.deliver(), 200, headers);
     }
@@ -247,7 +247,7 @@ Deno.serve(async (request) => {
           'Characters',
           'Openings',
           'Endings',
-          'Anidle',
+          'Gamedle',
           'Multiplayer',
           'Appearance',
         ].includes(p.category)
@@ -269,7 +269,7 @@ Deno.serve(async (request) => {
           .slice(0, 3000),
         diagnostics: p.diagnostics && typeof p.diagnostics === 'object' ? p.diagnostics : {},
       };
-      const result = await repository.request('/rest/v1/rpc/aniloop_cloud_submit_bug', {
+      const result = await repository.request('/rest/v1/rpc/gameloop_cloud_submit_bug', {
         p_digest: await bugDigest(request),
         p_report: report,
       });
@@ -298,7 +298,7 @@ Deno.serve(async (request) => {
         ? error.message
         : error?.message === '23505'
           ? 'This record already exists.'
-          : 'AniLoop cloud service could not complete the request.';
+          : 'GameLoop cloud service could not complete the request.';
     return json({error: message}, status, headers);
   }
 });

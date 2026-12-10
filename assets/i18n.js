@@ -5,7 +5,7 @@ import fr from './locale-fr.json' with {type: 'json'};
 
 const messages = {en, es, 'pt-BR': pt, fr};
 const englishKeys = new Map(Object.entries(en).map(([key, phrase]) => [phrase, key]));
-const STORAGE_KEY = 'aniloop-language';
+const STORAGE_KEY = 'gameloop-language';
 let active = 'en';
 export const languageOptions = [
   ['en', 'English'],

@@ -1,5 +1,5 @@
 export const FRAMES = [
-  {id: 'classic', name: 'Classic', description: 'The original AniLoop profile.', price: 0},
+  {id: 'classic', name: 'Classic', description: 'The original GameLoop profile.', price: 0},
   {id: 'silver', name: 'Silver lining', description: 'A polished silver outline.', price: 250},
   {id: 'orbit', name: 'Mauve orbit', description: 'Two rings, one endless loop.', price: 650},
   {id: 'starlit', name: 'Starlit loop', description: 'A constellation around your alias.', price: 1600},
@@ -31,5 +31,5 @@ export function avatarMarkup(name, url, esc, frame, {variant = 'player-avatar', 
   const content = picture
     ? `<img class="avatar-image${owned ? ' own-profile-picture' : ''}" src="${url}" alt="${esc(alt || '')}" decoding="async">`
     : esc(fallback);
-  return `<span class="aniloop-avatar ${variant} frame-${ring}"${alt && picture ? '' : ' aria-hidden="true"'}>${content}</span>`;
+  return `<span class="gameloop-avatar ${variant} frame-${ring}"${alt && picture ? '' : ' aria-hidden="true"'}>${content}</span>`;
 }

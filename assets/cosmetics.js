@@ -48,7 +48,7 @@ export const COSMETIC_ITEMS = [
     price: 1200,
     description: 'The watch list speaks for itself.',
   },
-  {id: 'title-sensei', type: 'title', name: 'Anime Sensei', price: 2800, description: 'Teaches the rest of the party.'},
+  {id: 'title-sensei', type: 'title', name: 'Game Sensei', price: 2800, description: 'Teaches the rest of the party.'},
   {
     id: 'title-legend',
     type: 'title',
@@ -67,7 +67,7 @@ export const COSMETIC_ITEMS = [
     price: 6000,
     description: 'An animated northern-lights gradient.',
   },
-  {id: 'banner-dusk', type: 'banner', name: 'Mauve dusk', price: 350, description: 'The original AniLoop evening sky.'},
+  {id: 'banner-dusk', type: 'banner', name: 'Mauve dusk', price: 350, description: 'The original GameLoop evening sky.'},
   {id: 'banner-sakura', type: 'banner', name: 'Sakura night', price: 900, description: 'Blossoms under a dark sky.'},
   {id: 'banner-manga', type: 'banner', name: 'Manga panel', price: 1600, description: 'Halftone dots and speed lines.'},
   {id: 'banner-city', type: 'banner', name: 'Neon city', price: 2800, description: 'A rain-soaked skyline glow.'},

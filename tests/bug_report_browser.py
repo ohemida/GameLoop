@@ -3,10 +3,10 @@ from privacy_fixture import open_app
 from pathlib import Path
 import json,os
 from playwright.sync_api import sync_playwright,expect
-ROOT=Path(__file__).resolve().parents[1];URL=os.environ.get('ANILOOP_URL','http://localhost:8100')
+ROOT=Path(__file__).resolve().parents[1];URL=os.environ.get('GAMELOOP_URL','http://localhost:8100')
 with sync_playwright() as pw:
     browser=pw.chromium.launch();page=browser.new_page(viewport={'width':1440,'height':1100});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
-    open_app(page,URL);page.locator('.hero').wait_for();saved=page.evaluate("localStorage.getItem('aniloop-state-v1')")
+    open_app(page,URL);page.locator('.hero').wait_for();saved=page.evaluate("localStorage.getItem('gameloop-state-v1')")
     page.get_by_role('button',name='Report a bug',exact=True).click()
     page.locator('#bug-title').fill('Opening video never starts');page.locator('#bug-category').select_option('Openings')
     page.locator('#bug-steps').fill('Start the opening quiz and unlock the video hint.')
@@ -27,5 +27,5 @@ with sync_playwright() as pw:
     assert response.value.ok;identifier=response.value.json()['id'];expect(page.locator('.report-success')).to_contain_text(identifier)
     assert page.request.get(URL+'/api/bugs').status==404
     assert page.request.post(URL+'/api/bugs',data=contents,headers={'Origin':'https://example.com'}).status==403
-    assert page.evaluate("localStorage.getItem('aniloop-state-v1')")==saved
+    assert page.evaluate("localStorage.getItem('gameloop-state-v1')")==saved
     assert not errors,errors;browser.close();print('PASS: guest report persistence, diagnostics opt-out, download, draft navigation/retry, mobile layout, cross-origin rejection and saves unchanged')

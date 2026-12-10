@@ -75,7 +75,7 @@ const runtime = {
   mode: 'supabase',
   supabaseUrl: config.url,
   publishableKey: config.publishableKey,
-  functionUrl: `${config.url.replace(/\/$/, '')}/functions/v1/aniloop`,
+  functionUrl: `${config.url.replace(/\/$/, '')}/functions/v1/gameloop`,
   videoHintsEnabled: false,
 };
 await writeFile(
@@ -92,7 +92,7 @@ try {
 const status = {
   artifact: 'github-pages-supabase-static',
   pythonRuntimeRequired: false,
-  edgeFunction: 'supabase/functions/aniloop',
+  edgeFunction: 'supabase/functions/gameloop',
   databaseMigration: 'supabase/cloud_runtime.sql',
   protectedVideoHints: 'not bundled; no original or unblurred video is exposed',
   cachedLocalVideoDerivatives: derivativeCount,

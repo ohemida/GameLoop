@@ -54,7 +54,8 @@ test('unanswered questions are masked; answered ones show their anime', () => {
   const hinted = maskGame(session.games.screenshot, 'screenshot', context).media['masked:daily:screenshot:0'];
   assert.equal(hinted.screenshots.filter(Boolean).length, 3);
   assert.match(hinted.englishTitle, /^\S_*/);
-  assert.ok(!hinted.englishTitle.slice(1).match(/[A-Za-z]/), 'only first letters stay visible');
+  for (const word of hinted.englishTitle.split(/\s+/))
+    assert.ok(!word.slice(1).match(/[A-Za-z]/), 'only first letters stay visible');
   // After answering, the real id is back.
   session.games.screenshot.scores = [10000];
   assert.equal(maskGame(session.games.screenshot, 'screenshot', context).game.questions[0], real.questions[0]);
@@ -78,7 +79,7 @@ test('Zoom sends only the current zoom level, cut on the server', () => {
   assert.deepEqual(crop(), [x, y, 1], 'the third clue is the paid full scene');
 });
 
-test('Anidle gets feedback rows from the server instead of the target', () => {
+test('Gamedle gets feedback rows from the server instead of the target', () => {
   const session = daily();
   const game = session.games.anidle;
   const target = byId.get(game.questions[0]);
@@ -104,7 +105,7 @@ test('character questions hide names and character ids', () => {
   const slot = media[game.questions[0][0]];
   assert.equal(slot.characters[0].name, '');
   assert.equal(slot.characters[0].id, game.characterRefs[0][0]);
-  assert.ok(specOf(slot.characters[0].image).u.startsWith('https://s4.anilist.co/'));
+  assert.ok(specOf(slot.characters[0].image).u.startsWith('https://images.igdb.com/'));
 });
 
 test('a masked session never contains an unanswered answer id', () => {
@@ -148,13 +149,13 @@ test('the media endpoint streams only the processed image', async () => {
     requested = url;
     return new Response(new Uint8Array([1, 2, 3]), {headers: {'Content-Type': 'image/webp'}});
   };
-  const response = await mediaResponse('secret', token, fetcher, {publicUrl: 'https://fn.example/aniloop'});
+  const response = await mediaResponse('secret', token, fetcher, {publicUrl: 'https://fn.example/gameloop'});
   assert.equal(response.status, 200);
   // wsrv.nl refuses AniList, so it gets a server-only raw link to this function to blur.
   const via = new URL(requested);
   assert.equal(via.origin, 'https://wsrv.nl');
   assert.equal(via.searchParams.get('blur'), '12');
-  const raw = via.searchParams.get('url').match(/^https:\/\/fn\.example\/aniloop\/media\/(.+)$/)[1];
+  const raw = via.searchParams.get('url').match(/^https:\/\/fn\.example\/gameloop\/media\/(.+)$/)[1];
   assert.deepEqual(await openMedia('secret', raw), {u: 'https://s4.anilist.co/c.png', raw: true});
   assert.equal(await upstreamFor(await openMedia('secret', raw), {secret: 'secret'}), 'https://s4.anilist.co/c.png');
   assert.equal(await upstreamFor({u: 'https://s4.anilist.co/c.png', w: 360}), 'https://s4.anilist.co/c.png');

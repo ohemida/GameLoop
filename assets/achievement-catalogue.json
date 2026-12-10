@@ -1,8 +1,8 @@
 [
   {
     "id": "anidle-first",
-    "name": "First-guess Anidle",
-    "description": "Solve Anidle on your first guess.",
+    "name": "First-guess Gamedle",
+    "description": "Solve Gamedle on your first guess.",
     "metric": "firstGuess",
     "target": 1,
     "shards": 0

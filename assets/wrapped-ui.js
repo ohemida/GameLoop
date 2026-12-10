@@ -31,7 +31,7 @@ export function createWrappedUI(ctx) {
 
   function shareText(w) {
     return [
-      `My AniLoop Wrapped ${w.year}`,
+      `My GameLoop Wrapped ${w.year}`,
       `${fmt(w.rounds)} rounds · ${fmt(w.points)} points · ${fmt(w.activeDays)} active days`,
       w.strongest ? `Strongest category: ${localize(w.strongest.name)}` : '',
       w.best ? `Best round: ${fmt(w.best.score)}` : '',
@@ -67,17 +67,17 @@ export function createWrappedUI(ctx) {
 
   function view() {
     if (!ctx.user())
-      return `<section class="community-intro"><h1>AniLoop Wrapped</h1><p>Sign in to see your year on AniLoop.</p>${button('login', 'Sign in')}</section>`;
+      return `<section class="community-intro"><h1>GameLoop Wrapped</h1><p>Sign in to see your year on GameLoop.</p>${button('login', 'Sign in')}</section>`;
     if (!year())
-      return `<section class="community-intro"><h1>AniLoop Wrapped</h1><p>The first AniLoop Wrapped arrives on 1 December 2027 and covers your whole AniLoop year.</p>${button('home', 'Back to overview', 'btn ghost')}</section>`;
+      return `<section class="community-intro"><h1>GameLoop Wrapped</h1><p>The first GameLoop Wrapped arrives on 1 December 2027 and covers your whole GameLoop year.</p>${button('home', 'Back to overview', 'btn ghost')}</section>`;
     if (error)
-      return `<section class="community-intro"><h1>AniLoop Wrapped</h1><p class="media-error" role="alert">${esc(error)}</p>${button('wrapped-retry', 'Try again')}</section>`;
+      return `<section class="community-intro"><h1>GameLoop Wrapped</h1><p class="media-error" role="alert">${esc(error)}</p>${button('wrapped-retry', 'Try again')}</section>`;
     if (!data || loading)
-      return `<section class="community-intro"><h1>AniLoop Wrapped</h1><p role="status">Putting your year together…</p></section>`;
+      return `<section class="community-intro"><h1>GameLoop Wrapped</h1><p role="status">Putting your year together…</p></section>`;
     const w = summary();
-    const intro = `<section class="wrapped-hero"><span class="mode-label">${data.preview ? 'Admin preview · year still running' : 'Your AniLoop year'}</span><h1>Wrapped ${w.year}</h1><p>${esc(pretty(w.from))} – ${esc(pretty(w.to))}</p></section>`;
+    const intro = `<section class="wrapped-hero"><span class="mode-label">${data.preview ? 'Admin preview · year still running' : 'Your GameLoop year'}</span><h1>Wrapped ${w.year}</h1><p>${esc(pretty(w.from))} – ${esc(pretty(w.to))}</p></section>`;
     if (!w.rounds)
-      return `${intro}<section class="community-intro"><p>No finished rounds on your account in this AniLoop year. Play this year and come back next December.</p>${button('home', 'Play now')}</section>`;
+      return `${intro}<section class="community-intro"><p>No finished rounds on your account in this GameLoop year. Play this year and come back next December.</p>${button('home', 'Play now')}</section>`;
     const bars = w.categories
       .filter((c) => c.rate !== null)
       .map(

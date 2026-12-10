@@ -19,7 +19,7 @@ test('Wrapped is released every 1 December, starting in 2027', () => {
   assert.deepEqual(wrappedPeriod(2027), {from: '2026-12-01', to: '2027-11-30'});
 });
 
-test('Wrapped summarizes only the AniLoop year', () => {
+test('Wrapped summarizes only the GameLoop year', () => {
   const full = {screenshot: 30000, character: 30000, opening: 15000, ending: 15000, anidle: 10000};
   const half = {screenshot: 15000, character: 0, opening: 7500, ending: 7500, anidle: 5000};
   const rows = [
@@ -27,7 +27,7 @@ test('Wrapped summarizes only the AniLoop year', () => {
     {mode: 'daily', score: 35000, breakdown: half, day: '2026-12-02'},
     {mode: 'infinity', score: 35000, breakdown: half, day: '2026-12-03'},
     {mode: 'infinity', score: 50000, breakdown: half, day: '2027-03-10'},
-    {mode: 'daily', score: 90000, breakdown: full, day: '2027-12-01'}, // next AniLoop year
+    {mode: 'daily', score: 90000, breakdown: full, day: '2027-12-01'}, // next GameLoop year
     {mode: 'duel', score: 10, breakdown: {}, day: '2027-01-01'},
   ];
   const w = summarizeWrapped(2027, rows, {

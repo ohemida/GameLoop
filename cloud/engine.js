@@ -58,7 +58,7 @@ export const COSMETICS = [
     ['title-sleuth', 'Scene Sleuth', 350],
     ['title-oracle', 'Opening Oracle', 500],
     ['title-otaku', 'Certified Otaku', 1200],
-    ['title-sensei', 'Anime Sensei', 2800],
+    ['title-sensei', 'Game Sensei', 2800],
     ['title-legend', 'Loop Legend', 6500],
   ].map(item('title')),
   ...[

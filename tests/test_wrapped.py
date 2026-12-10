@@ -34,7 +34,7 @@ class WrappedTests(unittest.TestCase):
         self.assertEqual(released_year(datetime(2027, 12, 1)), 2027)
         self.assertEqual(released_year(datetime(2028, 5, 1)), 2027)
 
-    def test_only_rows_of_the_aniloop_year(self):
+    def test_only_rows_of_the_gameloop_year(self):
         result = self.wrapped.get(self.user)
         self.assertEqual(result['year'], 2027)
         self.assertEqual(sorted(row['day'] for row in result['rows']), ['2026-12-05', '2027-06-01'])

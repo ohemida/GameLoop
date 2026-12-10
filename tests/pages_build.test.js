@@ -8,7 +8,7 @@ import {fileURLToPath} from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 test('Pages build is static, runnable without Python and excludes private media', () => {
-  const temp = mkdtempSync(path.join(os.tmpdir(), 'aniloop-pages-'));
+  const temp = mkdtempSync(path.join(os.tmpdir(), 'gameloop-pages-'));
   const output = path.join(temp, 'site');
   try {
     execFileSync(process.execPath, [path.join(root, 'scripts/build_pages.mjs'), output], {cwd: root, stdio: 'pipe'});

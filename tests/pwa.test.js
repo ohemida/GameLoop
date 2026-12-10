@@ -7,7 +7,7 @@ import {pushBody, pushEndpoint, Reminders} from '../cloud/reminders.js';
 
 test('precache exactly matches the current static shell and excludes APIs and provider media', async () => {
   const script = await readFile(new URL('../precache.js', import.meta.url), 'utf8');
-  const shell = JSON.parse(script.match(/self\.ANILOOP_SHELL = (.+);/)[1]);
+  const shell = JSON.parse(script.match(/self\.GAMELOOP_SHELL = (.+);/)[1]);
   assert.deepEqual(shell, await shellManifest());
   assert.ok(shell.files.includes('manifest.webmanifest'));
   assert.ok(shell.files.some((path) => /^app\.js\?v=[0-9a-f]{10}$/.test(path)));
@@ -42,9 +42,9 @@ test('push endpoints are vendor HTTPS URLs, and completed Dailies are skipped', 
   assert.equal(patch[0], 'PATCH');
 });
 
-test('worker serves the offline shell under /AniLoop/ and shows a push without open clients', async () => {
+test('worker serves the offline shell under /GameLoop/ and shows a push without open clients', async () => {
   const callbacks = {};
-  const scope = 'https://example.test/AniLoop/';
+  const scope = 'https://example.test/GameLoop/';
   const cache = {
     match: async (url) => new Response(url),
     addAll: async (requests) => {
@@ -53,7 +53,7 @@ test('worker serves the offline shell under /AniLoop/ and shows a push without o
   };
   let push;
   const self = {
-    ANILOOP_SHELL: {version: 'test', files: ['index.html', 'app.js?v=123']},
+    GAMELOOP_SHELL: {version: 'test', files: ['index.html', 'app.js?v=123']},
     registration: {
       scope,
       showNotification: async (...args) => {

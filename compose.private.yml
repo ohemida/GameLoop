@@ -1,19 +1,19 @@
-# Use the generated release folder: docker compose -f .release/AniLoop/compose.private.yml up --build -d
+# Use the generated release folder: docker compose -f .release/GameLoop/compose.private.yml up --build -d
 # Local-only by default. Add a private VPN separately; do not publish this port to the Internet.
 services:
   app:
     build: .
-    image: aniloop:private-local
+    image: gameloop:private-local
     ports:
       - '127.0.0.1:8110:8097'
     environment:
       HOST: 0.0.0.0
       PORT: 8097
-      ANILOOP_DB: /app/.runtime/community.sqlite3
-      ANILOOP_MANAGED_BACKUPS: '1'
-      ANILOOP_ACCESS_LOG: '0'
-      ANILOOP_SECURE_COOKIES: ${ANILOOP_SECURE_COOKIES:-0}
-      ANILOOP_PUBLIC_ORIGIN: ${ANILOOP_PUBLIC_ORIGIN:-http://localhost:8110}
+      GAMELOOP_DB: /app/.runtime/community.sqlite3
+      GAMELOOP_MANAGED_BACKUPS: '1'
+      GAMELOOP_ACCESS_LOG: '0'
+      GAMELOOP_SECURE_COOKIES: ${GAMELOOP_SECURE_COOKIES:-0}
+      GAMELOOP_PUBLIC_ORIGIN: ${GAMELOOP_PUBLIC_ORIGIN:-http://localhost:8110}
     volumes:
       - accounts:/app/.runtime
       - cache:/app/.tools

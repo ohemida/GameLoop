@@ -7,7 +7,7 @@ export const THEMES = [
   {
     id: 'mauve',
     name: 'Midnight mauve',
-    description: 'The original AniLoop palette.',
+    description: 'The original GameLoop palette.',
     colors: ['#080808', '#151515', '#9b83a5'],
   },
   {
@@ -107,7 +107,7 @@ export function normalizeAppearance(value = {}) {
           : 50,
   };
 }
-const PREF_KEY = 'aniloop-appearance-v1';
+const PREF_KEY = 'gameloop-appearance-v1';
 function readSavedAt() {
   try {
     return Number(JSON.parse(localStorage.getItem(PREF_KEY))?.savedAt) || 0;
@@ -156,7 +156,7 @@ export function readAppearance() {
 let database;
 function db() {
   return (database ??= new Promise((resolve, reject) => {
-    const request = indexedDB.open('aniloop-appearance', 1);
+    const request = indexedDB.open('gameloop-appearance', 1);
     request.onupgradeneeded = () => request.result.createObjectStore('backgrounds');
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => {
@@ -747,7 +747,7 @@ export function createAppearance(ctx) {
   function view() {
     const selected = itemDef(preview) || {...FRAMES[0], type: 'frame'},
       look = previewLook(selected);
-    return `<section class="appearance-heading"><div><span class="mode-label">${t('shop')}</span><h1>${t('appearance.yours')}</h1><p>Spend Loop Shards on frames, titles, name colours, banners and effects. Your friends see them next to your name.</p></div></section><div class="appearance-layout"><aside class="appearance-showcase"><div class="profile-showcase${bannerClass(look)}"><span class="showcase-caption">Your profile preview</span><div class="profile-showcase-avatar">${avatar(selected.type === 'frame' ? selected.id : equipped(), 'large')}</div><h2 class="showcase-name">${nameMarkup(ctx.user()?.username || 'Your anime alias', look, esc)}</h2><p>Your next great guess starts here.</p><span class="showcase-frame-name">${esc(selected.name)}</span><div class="showcase-action">${itemAction(selected, false)}</div></div><div class="appearance-wallet"><span>Loop Shards</span><strong>${ctx.user() ? (loading && !wallet() ? '…' : '◇ ' + fmt(wallet()?.balance || 0)) : '◇ 0'}</strong><p>${ctx.user() ? 'Finish daily quizzes and claim your rewards to collect new frames.' : 'Create an account to earn shards through daily play.'}</p>${btn(ctx.user() ? 'rewards' : 'register', ctx.user() ? 'Earn more shards' : 'Create account', 'btn ghost small')}</div><p class="appearance-local-note">${shared ? 'Themes, backdrops, cosmetics and your uploaded background are saved with your account.' : 'Themes and uploaded backgrounds are personal to this browser. Owned frames stay with your account.'}</p></aside><div class="appearance-workspace"><div class="appearance-tabs" role="group" aria-label="Shop sections">${TAB_GROUPS.map((g) => btn('appearance:tab:' + g.id, g.label, tab === g.id ? 'selected' : '', 'aria-pressed="' + (tab === g.id) + '"')).join('')}</div>${error ? `<p class="media-error" role="alert">${esc(error)}</p>` : ''}${status ? `<p class="appearance-status" role="status">${esc(status)}</p>` : ''}${tab === 'frames' ? freezeView() : ''}${tabGroup(
+    return `<section class="appearance-heading"><div><span class="mode-label">${t('shop')}</span><h1>${t('appearance.yours')}</h1><p>Spend Loop Shards on frames, titles, name colours, banners and effects. Your friends see them next to your name.</p></div></section><div class="appearance-layout"><aside class="appearance-showcase"><div class="profile-showcase${bannerClass(look)}"><span class="showcase-caption">Your profile preview</span><div class="profile-showcase-avatar">${avatar(selected.type === 'frame' ? selected.id : equipped(), 'large')}</div><h2 class="showcase-name">${nameMarkup(ctx.user()?.username || 'Your game alias', look, esc)}</h2><p>Your next great guess starts here.</p><span class="showcase-frame-name">${esc(selected.name)}</span><div class="showcase-action">${itemAction(selected, false)}</div></div><div class="appearance-wallet"><span>Loop Shards</span><strong>${ctx.user() ? (loading && !wallet() ? '…' : '◇ ' + fmt(wallet()?.balance || 0)) : '◇ 0'}</strong><p>${ctx.user() ? 'Finish daily quizzes and claim your rewards to collect new frames.' : 'Create an account to earn shards through daily play.'}</p>${btn(ctx.user() ? 'rewards' : 'register', ctx.user() ? 'Earn more shards' : 'Create account', 'btn ghost small')}</div><p class="appearance-local-note">${shared ? 'Themes, backdrops, cosmetics and your uploaded background are saved with your account.' : 'Themes and uploaded backgrounds are personal to this browser. Owned frames stay with your account.'}</p></aside><div class="appearance-workspace"><div class="appearance-tabs" role="group" aria-label="Shop sections">${TAB_GROUPS.map((g) => btn('appearance:tab:' + g.id, g.label, tab === g.id ? 'selected' : '', 'aria-pressed="' + (tab === g.id) + '"')).join('')}</div>${error ? `<p class="media-error" role="alert">${esc(error)}</p>` : ''}${status ? `<p class="appearance-status" role="status">${esc(status)}</p>` : ''}${tab === 'frames' ? freezeView() : ''}${tabGroup(
       tab,
     )
       .views.map((id, i) => sectionView(id, i === 0))

@@ -26,7 +26,7 @@ async function keys(secret) {
           ['sign'],
         );
         const derive = async (label) => new Uint8Array(await crypto.subtle.sign('HMAC', base, encoder.encode(label)));
-        const [aesRaw, ivRaw] = await Promise.all([derive('aniloop-media-aes-v1'), derive('aniloop-media-iv-v1')]);
+        const [aesRaw, ivRaw] = await Promise.all([derive('gameloop-media-aes-v1'), derive('gameloop-media-iv-v1')]);
         return {
           aes: await crypto.subtle.importKey('raw', aesRaw, {name: 'AES-GCM'}, false, ['encrypt', 'decrypt']),
           iv: await crypto.subtle.importKey('raw', ivRaw, {name: 'HMAC', hash: 'SHA-256'}, false, ['sign']),

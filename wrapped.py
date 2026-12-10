@@ -1,4 +1,4 @@
-"""Raw yearly results for AniLoop Wrapped (released every 1 December; the browser builds the recap)."""
+"""Raw yearly results for GameLoop Wrapped (released every 1 December; the browser builds the recap)."""
 from datetime import datetime, timedelta, timezone
 import json
 

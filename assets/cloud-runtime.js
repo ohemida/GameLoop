@@ -1,13 +1,13 @@
 // Small Supabase Auth + Edge Function client for the static GitHub Pages build.
 // This module does not read browser storage until start() is called after consent.
-const STORAGE_KEY = 'aniloop-cloud-auth-v1';
-const PKCE_KEY = 'aniloop-cloud-pkce-v1';
-const RECOVERY_KEY = 'aniloop-cloud-recovery-v1';
+const STORAGE_KEY = 'gameloop-cloud-auth-v1';
+const PKCE_KEY = 'gameloop-cloud-pkce-v1';
+const RECOVERY_KEY = 'gameloop-cloud-recovery-v1';
 const policyVersion = '2026-11-24.5';
 export function createCloudRuntime(config) {
   const base = String(config.supabaseUrl || '').replace(/\/$/, '');
   const key = String(config.publishableKey || '');
-  const endpoint = String(config.functionUrl || `${base}/functions/v1/aniloop`);
+  const endpoint = String(config.functionUrl || `${base}/functions/v1/gameloop`);
   let auth = null,
     refreshing = null;
   const parse = async (r) => {
@@ -152,12 +152,12 @@ export function createCloudRuntime(config) {
         if (await refresh()) response = await send();
       }
     } catch {
-      throw new Error('AniLoop’s cloud service is unavailable. Please try again later.');
+      throw new Error('GameLoop’s cloud service is unavailable. Please try again later.');
     }
     const data = await response.json().catch(() => null);
     if (response.status === 404 && data?.code === 'NOT_FOUND')
-      throw new Error('AniLoop’s cloud service has not been deployed yet. Please try again later.');
-    if (!response.ok) throw new Error(data?.error || 'AniLoop cloud request failed.');
+      throw new Error('GameLoop’s cloud service has not been deployed yet. Please try again later.');
+    if (!response.ok) throw new Error(data?.error || 'GameLoop cloud request failed.');
     return data;
   }
   async function api(path, payload) {

@@ -1,9 +1,9 @@
 import {t} from './i18n.js';
-// AniLoop only uses strictly necessary browser storage (game saves, settings,
+// GameLoop only uses strictly necessary browser storage (game saves, settings,
 // sign-in). Under §165(3) TKG 2021 / Art. 5(3) ePrivacy Directive that storage
 // needs no consent, so this is an informational, non-blocking notice instead of
 // a cookie wall. If optional tracking is ever added, it must get a real opt-in.
-export const PRIVACY_KEY = 'aniloop-privacy-v1';
+export const PRIVACY_KEY = 'gameloop-privacy-v1';
 export const CHOICE_VERSION = 'notice-v3-necessary-only';
 export const CHOICE_LIFETIME = 365 * 24 * 60 * 60 * 1000;
 export function validChoice(value, now = Date.now()) {

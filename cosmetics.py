@@ -17,7 +17,7 @@ ITEMS = (
     ('title-sleuth', 'Scene Sleuth', 350, 'title'),
     ('title-oracle', 'Opening Oracle', 500, 'title'),
     ('title-otaku', 'Certified Otaku', 1200, 'title'),
-    ('title-sensei', 'Anime Sensei', 2800, 'title'),
+    ('title-sensei', 'Game Sensei', 2800, 'title'),
     ('title-legend', 'Loop Legend', 6500, 'title'),
     ('name-sakura', 'Sakura pink', 300, 'name'),
     ('name-ice', 'Glacier blue', 500, 'name'),

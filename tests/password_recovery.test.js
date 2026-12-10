@@ -10,7 +10,7 @@ test('password recovery sends a PKCE challenge, exchanges the return and updates
     setItem: (key, value) => values.set(key, value),
     removeItem: (key) => values.delete(key),
   };
-  globalThis.location = {origin: 'https://example.test', pathname: '/AniLoop/'};
+  globalThis.location = {origin: 'https://example.test', pathname: '/GameLoop/'};
   globalThis.fetch = async (url, options) => {
     calls.push({url, options, body: JSON.parse(options.body)});
     return new Response(
@@ -27,11 +27,11 @@ test('password recovery sends a PKCE challenge, exchanges the return and updates
   assert.equal(calls[0].body.email, 'player@example.test');
   assert.equal(calls[0].body.code_challenge_method, 's256');
   assert.equal(calls[0].body.code_challenge.length, 43);
-  assert.equal(new URL(calls[0].url).searchParams.get('redirect_to'), 'https://example.test/AniLoop/');
+  assert.equal(new URL(calls[0].url).searchParams.get('redirect_to'), 'https://example.test/GameLoop/');
   assert.equal((await cloud.start('one-time-code')).recovery, true);
   assert.equal(calls[1].body.auth_code, 'one-time-code');
   assert.ok(calls[1].body.code_verifier);
-  assert.equal(values.has('aniloop-cloud-recovery-v1'), false);
+  assert.equal(values.has('gameloop-cloud-recovery-v1'), false);
   await cloud.updatePassword('a-strong-new-password');
   assert.equal(calls[2].options.method, 'PUT');
   assert.equal(calls[2].options.headers.Authorization, 'Bearer recovery-token');

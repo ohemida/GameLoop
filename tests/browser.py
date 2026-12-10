@@ -5,9 +5,9 @@ import json,os,base64,re
 from playwright.sync_api import sync_playwright,expect
 ROOT=Path(__file__).resolve().parents[1];OUT=ROOT/'qa';OUT.mkdir(exist_ok=True)
 PACK=json.loads((ROOT/'data/pool.json').read_text(encoding='utf-8'));ANIME={a['id']:a for a in PACK['anime']}
-URL=os.environ.get('ANILOOP_URL','http://localhost:8097')
+URL=os.environ.get('GAMELOOP_URL','http://localhost:8097')
 def click(p,action):p.locator(f'[data-action="{action}"]:visible').first.click()
-def state(p):return p.evaluate("JSON.parse(localStorage.getItem('aniloop-state-v1'))")
+def state(p):return p.evaluate("JSON.parse(localStorage.getItem('gameloop-state-v1'))")
 def current(p,c):return state(p)['infinity']['games'][c]
 def answer(p,title):
  p.locator('#answer').fill(title)
@@ -92,7 +92,7 @@ with sync_playwright() as pw:
  assert new['number']==2 and state(p)['history'][0]['score']==77000
  for c in ['screenshot','opening','ending','anidle']:assert not set(previous['games'][c]['questions'])&set(new['games'][c]['questions'])
  expect(p.locator('[data-action="next"]').first).to_be_disabled()
- print('PASS: Anidle, 77,000-point full loop, archive and fresh random next loop')
+ print('PASS: Gamedle, 77,000-point full loop, archive and fresh random next loop')
  click(p,'stats');points(p.locator('main'),77000);click(p,'home');click(p,'mode-daily')
  daily=state(p)['daily']['games'];p.reload(wait_until='networkidle');assert state(p)['daily']['games']==daily
  click(p,'mode-infinity');click(p,'library');edit_id=PACK['anime'][0]['id'];click(p,'edit:'+edit_id)

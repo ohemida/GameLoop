@@ -62,7 +62,7 @@ class Maintenance:
         def worker():
             while not self.stopped.wait(3600):
                 try:self.run()
-                except Exception:print('AniLoop maintenance failed; check local storage permissions.',flush=True)
+                except Exception:print('GameLoop maintenance failed; check local storage permissions.',flush=True)
         self.thread=threading.Thread(target=worker,daemon=True);self.thread.start()
     def stop(self):
         self.stopped.set()

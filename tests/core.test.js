@@ -11,7 +11,7 @@ import {
   totalScore,
   roundScore,
   compareAnime,
-  skipAnidle,
+  skipGamedle,
   matches,
   dayKey,
 } from '../core.js';
@@ -82,19 +82,19 @@ test('Score deductions and partial character answers', () => {
   ])
     assert.equal(roundScore('anidle', {correct: true, attempt}), score);
 });
-test('Anidle skip penalties survive serialization', () => {
+test('Gamedle skip penalties survive serialization', () => {
   const s = make();
-  assert.equal(skipAnidle(s), false);
+  assert.equal(skipGamedle(s), false);
   s.games.anidle.attempt = 4;
-  skipAnidle(s);
+  skipGamedle(s);
   assert.equal(s.games.anidle.attempt, 13);
   const loaded = JSON.parse(JSON.stringify(s));
   assert.equal(roundScore('anidle', {correct: true, attempt: loaded.games.anidle.attempt}), 5000);
-  skipAnidle(loaded);
+  skipGamedle(loaded);
   assert.equal(loaded.games.anidle.attempt, 18);
-  skipAnidle(loaded);
+  skipGamedle(loaded);
   assert.equal(loaded.games.anidle.attempt, 22);
-  assert.equal(skipAnidle(loaded), false);
+  assert.equal(skipGamedle(loaded), false);
 });
 test('Daily selection is deterministic; character tasks have distinct figures', () => {
   const a = createSession('daily', 'day', 'same-day', ids),
@@ -131,15 +131,12 @@ test('Invalid IDs and score ranges are rejected', () => {
 });
 
 const realPack = JSON.parse(readFileSync(new URL('../data/pool.json', import.meta.url)));
-test('Real-media pool validates and contains no demo tracks', () => {
+test('Game pool validates and its Artwork and Covers rounds use IGDB images', () => {
   validatePack(realPack);
-  for (const a of realPack.anime)
-    for (const kind of ['opening', 'ending'])
-      if (a[kind]) {
-        assert.equal(a[kind].demo, false);
-        assert.match(a[kind].audio, /^((assets\/media|media)\/|https:\/\/).+\.(mp3|ogg|webm)(\?.*)?$/);
-        assert.match(a[kind].video, /^((assets\/media|media)\/|https:\/\/).+\.(mp4|webm)(\?.*)?$/);
-      }
+  for (const a of realPack.anime) {
+    for (const src of a.opening?.images || []) assert.match(src, /^https:\/\/images\.igdb\.com\/.+\.jpg$/);
+    assert.match(a.ending.image, /^https:\/\/images\.igdb\.com\/.+\.jpg$/);
+  }
 });
 test('Every randomized loop contains Easy, Medium, Hard with valid real-media questions', () => {
   for (let i = 0; i < 200; i++) {
@@ -198,8 +195,8 @@ test('Every referenced pool asset exists locally or has a registered remote sour
   }
 });
 
-test('Anidle summary reveals only properties supported by guesses and tightens numeric bounds', async () => {
-  const {summarizeAnidle} = await import('../core.js');
+test('Gamedle summary reveals only properties supported by guesses and tightens numeric bounds', async () => {
+  const {summarizeGamedle} = await import('../core.js');
   const target = {
     id: 't',
     year: 2015,
@@ -220,11 +217,11 @@ test('Anidle summary reveals only properties supported by guesses and tightens n
     tags: ['School', 'Secret'],
   };
   const high = {id: 'h', year: 2016, score: 8.25, studio: 'Known', source: 'Manga', genres: ['Drama'], tags: ['Hero']};
-  const empty = summarizeAnidle([], [], target);
+  const empty = summarizeGamedle([], [], target);
   assert.equal(empty.year.lower, null);
   assert.deepEqual(empty.tags, []);
   assert.deepEqual(empty.studios, []);
-  const summary = summarizeAnidle([{id: 'l'}, {id: 'h'}], [low, high], target);
+  const summary = summarizeGamedle([{id: 'l'}, {id: 'h'}], [low, high], target);
   assert.deepEqual(summary.year, {lower: 2009, upper: 2015, exact: null});
   assert.equal(summary.score.lower, 8.26);
   assert.deepEqual(summary.genres, ['Action']);
@@ -235,17 +232,7 @@ test('Anidle summary reveals only properties supported by guesses and tightens n
     {value: 'Hero', match: 'primary'},
   ]);
 });
-test('All music sources are full sequences with playback starting at zero', () => {
-  for (const a of realPack.anime)
-    for (const kind of ['opening', 'ending'])
-      if (a[kind]) {
-        assert.equal(a[kind].fullLength, true);
-        if (a[kind].audioDuration !== undefined) assert.ok(a[kind].audioDuration > 24);
-        if (a[kind].videoDuration !== undefined) assert.ok(a[kind].videoDuration > 24);
-        assert.equal(a[kind].videoStartFraction, 0);
-      }
-});
-test('Every Anidle candidate has a real synopsis, popular-character name and cover', async () => {
+test('Every Gamedle candidate has a real synopsis, popular-character name and cover', async () => {
   const {eligible} = await import('../core.js');
   const candidates = realPack.anime.filter((a) => eligible(a, 'anidle'));
   assert.ok(candidates.length >= 70);

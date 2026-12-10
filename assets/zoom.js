@@ -11,7 +11,7 @@ export function zoomPoint(seed, index) {
 }
 
 export function createZoomSession(number, seed, entries, packKey, {previous = null, recent = []} = {}) {
-  if (!canPlayZoom(entries)) throw new Error('Zoom requires three anime with screenshots.');
+  if (!canPlayZoom(entries)) throw new Error('Zoom requires three game with screenshots.');
   const random = rng(seed + ':zoom');
   const old = new Set(previous?.games?.zoom?.questions || []);
   const shown = new Set(recent);
@@ -71,7 +71,7 @@ export function createZoomSession(number, seed, entries, packKey, {previous = nu
   };
 }
 
-/** Adds a Zoom game to a Daily session: three questions, preferring anime and stills the Screenshots category doesn't use. */
+/** Adds a Zoom game to a Daily session: three questions, preferring game and stills the Screenshots category doesn't use. */
 export function addZoomGame(session, entries) {
   if (session.games.zoom || !canPlayZoom(entries)) return session;
   const byId = new Map(entries.map((entry) => [entry.id, entry]));

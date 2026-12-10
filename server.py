@@ -120,7 +120,7 @@ class Handler(SimpleHTTPRequestHandler):
                 self.send_response(200);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(data)));self.end_headers();return BytesIO(data)
             except APIError as error:self.json_error(error.status,error.message);return None
         if route=='/api/health':
-            data=json.dumps({'app':'AniLoop','hintApi':1,'communityApi':1,'roomsApi':1,'rewardsApi':1,'friendsApi':1,'ffmpeg':bool(shutil.which('ffmpeg')),'ffprobe':bool(shutil.which('ffprobe'))}).encode()
+            data=json.dumps({'app':'GameLoop','hintApi':1,'communityApi':1,'roomsApi':1,'rewardsApi':1,'friendsApi':1,'ffmpeg':bool(shutil.which('ffmpeg')),'ffprobe':bool(shutil.which('ffprobe'))}).encode()
             self.send_response(200);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(data)));self.end_headers();return BytesIO(data)
         if route.startswith('/hints/'):
             try:path=self.server.hint_media.get(route[len('/hints/'):])
@@ -163,16 +163,16 @@ class Handler(SimpleHTTPRequestHandler):
         return super().send_head()
     def session_token(self):
         try:
-            cookie=SimpleCookie(self.headers.get('Cookie',''));return cookie['aniloop_session'].value if 'aniloop_session' in cookie else ''
+            cookie=SimpleCookie(self.headers.get('Cookie',''));return cookie['gameloop_session'].value if 'gameloop_session' in cookie else ''
         except Exception:return ''
     def cookie(self,token,clear=False):
-        secure='; Secure' if os.environ.get('ANILOOP_SECURE_COOKIES')=='1' or os.environ.get('ANILOOP_PUBLIC_ORIGIN','').startswith('https://') else ''
-        return f'aniloop_session={token}; Path=/; HttpOnly; SameSite=Lax; Max-Age={0 if clear else 30*86400}{secure}'
+        secure='; Secure' if os.environ.get('GAMELOOP_SECURE_COOKIES')=='1' or os.environ.get('GAMELOOP_PUBLIC_ORIGIN','').startswith('https://') else ''
+        return f'gameloop_session={token}; Path=/; HttpOnly; SameSite=Lax; Max-Age={0 if clear else 30*86400}{secure}'
     def community_post(self):
         if self.headers.get_content_type()!='application/json' or self.headers.get('Sec-Fetch-Site')=='cross-site':
             self.json_error(403,'Use the same-origin JSON API.');return
         origin=self.headers.get('Origin')
-        expected=os.environ.get('ANILOOP_PUBLIC_ORIGIN')
+        expected=os.environ.get('GAMELOOP_PUBLIC_ORIGIN')
         if origin and (origin.rstrip('/')!=expected.rstrip('/') if expected else urlsplit(origin).netloc!=self.headers.get('Host')):
             self.json_error(403,'Request origin is not allowed.');return
         try:
@@ -280,7 +280,7 @@ class Handler(SimpleHTTPRequestHandler):
         except (BrokenPipeError,ConnectionResetError):pass
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser(description='Start AniLoop locally')
+    parser=argparse.ArgumentParser(description='Start GameLoop locally')
     parser.add_argument('--host',default=os.environ.get('HOST','127.0.0.1'));parser.add_argument('--port',type=int,default=int(os.environ.get('PORT','8097')));parser.add_argument('--cache-mb',type=int,default=2048);args=parser.parse_args()
     if args.cache_mb<100:parser.error('--cache-mb must be at least 100')
     root=str(Path(__file__).resolve().parent)
@@ -294,12 +294,12 @@ if __name__=='__main__':
             print(f'Port {args.port} is already in use; trying {args.port+1}.',flush=True)
             args.port+=1
     with server:
-        server.community=Community(root,os.environ.get('ANILOOP_DB'))
+        server.community=Community(root,os.environ.get('GAMELOOP_DB'))
         server.supabase=None
         project_file=Path(root)/'supabase/project.json'
         project=json.loads(project_file.read_text(encoding='utf-8')) if project_file.exists() else {}
-        if os.environ.get('ANILOOP_SUPABASE_ENABLED',str(int(project.get('enabled',False))))=='1':
-            server.supabase=SupabaseAuth(server.community,os.environ.get('ANILOOP_SUPABASE_URL',project.get('url','')),os.environ.get('ANILOOP_SUPABASE_PUBLISHABLE_KEY',project.get('publishableKey','')),os.environ.get('ANILOOP_PUBLIC_ORIGIN') or (f'http://localhost:{args.port}' if args.host in {'127.0.0.1','localhost'} else None))
+        if os.environ.get('GAMELOOP_SUPABASE_ENABLED',str(int(project.get('enabled',False))))=='1':
+            server.supabase=SupabaseAuth(server.community,os.environ.get('GAMELOOP_SUPABASE_URL',project.get('url','')),os.environ.get('GAMELOOP_SUPABASE_PUBLISHABLE_KEY',project.get('publishableKey','')),os.environ.get('GAMELOOP_PUBLIC_ORIGIN') or (f'http://localhost:{args.port}' if args.host in {'127.0.0.1','localhost'} else None))
         server.bugs=BugReports(server.community)
         server.friends=Friends(server.community)
         server.rooms=Rooms(server.community);server.rewards=Rewards(server.community)
@@ -311,11 +311,11 @@ if __name__=='__main__':
         server.challenges=Challenges(server.daily)
         server.reminders=Reminders(server.daily)
         server.reminders.start()
-        server.maintenance=Maintenance(server.community,backups=os.environ.get('ANILOOP_MANAGED_BACKUPS')=='1',access_logs=os.environ.get('ANILOOP_ACCESS_LOG')=='1')
+        server.maintenance=Maintenance(server.community,backups=os.environ.get('GAMELOOP_MANAGED_BACKUPS')=='1',access_logs=os.environ.get('GAMELOOP_ACCESS_LOG')=='1')
         server.maintenance.start()
         server.media_cache=MediaCache(root,args.cache_mb*1024**2)
         server.hint_media=HintMedia(root,server.media_cache)
-        print(f'AniLoop: http://localhost:{args.port}',flush=True)
+        print(f'GameLoop: http://localhost:{args.port}',flush=True)
         try:server.serve_forever()
         except KeyboardInterrupt:pass
         finally:

@@ -41,7 +41,7 @@ class SupabaseAuth:
             try:code=json.loads(raw).get('code') or json.loads(raw).get('error_code')
             except (ValueError,AttributeError):code=None
             if code=='23505':raise APIError('This username is already taken.',409) from None
-            if code=='PGRST202':raise APIError('Cloud account actions are not configured on this server. Contact dailyaniloop@gmail.com. No local data was deleted.',503) from None
+            if code=='PGRST202':raise APIError('Cloud account actions are not configured on this server. Contact dailygameloop@gmail.com. No local data was deleted.',503) from None
             if code=='email_not_confirmed':raise APIError('Confirm your email before signing in.',403) from None
             if code in {'over_email_send_rate_limit','over_request_rate_limit'} or error.code==429:raise APIError('Supabase rate limit reached. Try again later.',429) from None
             if code in {'email_address_not_authorized','email_address_invalid','email_address_not_allowed'}:raise APIError('Email delivery is restricted by the Supabase project. Configure Auth SMTP before inviting users.',400) from None
@@ -53,15 +53,15 @@ class SupabaseAuth:
     def _key(self,token):return hashlib.sha256(token.encode()).hexdigest()
     def _profile(self,access,remote,adult):
         subject=str(uuid.UUID(remote['id']))
-        rows=self.request('/rest/v1/aniloop_profiles?'+urlencode({'id':'eq.'+subject,'select':'id,username,created_at'}),token=access)
+        rows=self.request('/rest/v1/gameloop_profiles?'+urlencode({'id':'eq.'+subject,'select':'id,username,created_at'}),token=access)
         if not rows:
             if adult is not True:raise APIError('Confirm that you are 18 or older.')
             username=remote.get('user_metadata',{}).get('username') or 'Player_'+uuid.UUID(subject).hex[:12]
             if not isinstance(username,str) or not re.fullmatch(r'[A-Za-z0-9_-]{3,24}',username):raise APIError('Use a valid public username.')
             with self.community.db() as db:
                 if db.execute('SELECT 1 FROM users WHERE username=?',(username,)).fetchone():raise APIError('That username is reserved by an existing local account. Choose another public username.',409)
-            self.request('/rest/v1/rpc/aniloop_create_profile',{'p_username':username,'p_adult_confirmed':True},access)
-            rows=self.request('/rest/v1/aniloop_profiles?'+urlencode({'id':'eq.'+subject,'select':'id,username,created_at'}),token=access)
+            self.request('/rest/v1/rpc/gameloop_create_profile',{'p_username':username,'p_adult_confirmed':True},access)
+            rows=self.request('/rest/v1/gameloop_profiles?'+urlencode({'id':'eq.'+subject,'select':'id,username,created_at'}),token=access)
         if not rows or rows[0]['id']!=subject:raise APIError('Could not load your Supabase profile.',502)
         profile=rows[0]
         with self.community.db() as db:
@@ -145,14 +145,14 @@ class SupabaseAuth:
         result=self.community.export(user)
         with self.lock:session=self.sessions.get(self._key(token))
         if not session:raise APIError('Sign in to continue.',401)
-        result['cloud']=self.request('/rest/v1/rpc/aniloop_export_own_account',{},session['access'])
+        result['cloud']=self.request('/rest/v1/rpc/gameloop_export_own_account',{},session['access'])
         return result
     def delete(self,user,password,token):
         if not isinstance(password,str) or not 12<=len(password)<=128:raise APIError('Enter your current password.')
         fresh=self.request('/auth/v1/token?grant_type=password',{'email':user['email'],'password':password})
         remote=self.request('/auth/v1/user',token=fresh.get('access_token'))
         if str(remote.get('id'))!=user['cloudId']:raise APIError('Account identity mismatch.',403)
-        self.request('/rest/v1/rpc/aniloop_delete_own_account',{},fresh['access_token'])
+        self.request('/rest/v1/rpc/gameloop_delete_own_account',{},fresh['access_token'])
         # Cloud deletion succeeded; scrub local room payloads and dependent game rows.
         with self.community.db() as db:
             tables={r['name'] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}

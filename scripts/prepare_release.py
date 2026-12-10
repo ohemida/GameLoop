@@ -3,7 +3,7 @@ from pathlib import Path
 import hashlib,json,shutil
 ROOT=Path(__file__).resolve().parents[1]
 def prepare(destination=None):
-    out=Path(destination) if destination else ROOT/'.release/AniLoop'
+    out=Path(destination) if destination else ROOT/'.release/GameLoop'
     if out.exists():raise SystemExit(f'{out} already exists. Choose a fresh output folder or remove that generated folder yourself.')
     out.mkdir(parents=True)
     for name in ['requirements.txt','session_store.py','profile_images.py','admin.html','supabase_auth.py','retention.py','bugs.py','app.js','friends.py','catalog.js','social-ui.js','core.js','storage.js','styles.css','index.html','manifest.webmanifest','sw.js','precache.js','server.py','community.py','rooms.py','rewards.py','cosmetics.py','daily.py','infinity.py','achievements.py','my_list.py','duels.py','reminders.py','challenges.py','wrapped.py','hint_media.py','media_cache.py','start.sh','package.json','README.md','.gitignore','.dockerignore','.env.example','Dockerfile','SECURITY.md','compose.private.yml','compose.production.yml']:

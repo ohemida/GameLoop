@@ -31,7 +31,7 @@ with tempfile.TemporaryDirectory() as tmp:
    with server.community.db() as db:db.execute("INSERT INTO account_roles VALUES(?,'admin')",(admin,))
    open_app(page,url,wait_until='networkidle');expect(page.locator('.account-entry')).to_contain_text('Insider')
    page.locator('[data-action="appearance"]:visible').first.click();page.locator('[data-action="appearance:tab:picture"]').click();expect(page.locator('#appearance-profile-file')).to_be_enabled()
-   before=page.evaluate("localStorage.getItem('aniloop-state-v1')")
+   before=page.evaluate("localStorage.getItem('gameloop-state-v1')")
    page.locator('#appearance-profile-file').set_input_files({'name':'profile.png','mimeType':'image/png','buffer':png(16,16)})
    expect(page.locator('.appearance-status')).to_contain_text('Profile picture saved')
    page.wait_for_function('()=>document.querySelector(".appearance-avatar img")?.naturalWidth===256')
@@ -39,11 +39,11 @@ with tempfile.TemporaryDirectory() as tmp:
    assert other.request.get(url+'/api/admin').status==403
    assert other.request.post(url+'/api/admin/action',data={'action':'set-shards','userId':regular,'shards':1000}).status==403
    page.reload(wait_until='networkidle');expect(page.locator('.own-profile-picture').first).to_be_visible()
-   assert page.evaluate("localStorage.getItem('aniloop-state-v1')")==before
+   assert page.evaluate("localStorage.getItem('gameloop-state-v1')")==before
    page.locator('[data-action="appearance:tab:picture"]').click()
    for width in [320,768,1440]:
     page.set_viewport_size({'width':width,'height':1100});assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),width
-   page.screenshot(path='/tmp/aniloop-profile-editor.png',full_page=True)
+   page.screenshot(path='/tmp/gameloop-profile-editor.png',full_page=True)
    page.locator('[data-action="leaderboard"]:visible').first.click();expect(page.locator('.leaderboard-intro')).to_be_visible();assert page.locator('img[src^="/api/account/picture"]').count()==0
    page.locator('[data-action="account"]:visible').first.click();expect(page.locator('.community-intro .own-profile-picture')).to_be_visible();page.get_by_role('link',name='Admin dashboard').click()
    expect(page.locator('#content')).to_be_visible();row=page.locator('#players tr').filter(has=page.get_by_text('kitsune',exact=True));expect(row).to_contain_text('None')
@@ -53,7 +53,7 @@ with tempfile.TemporaryDirectory() as tmp:
    page.reload();expect(page.locator('#reports')).to_contain_text(report);page.on('dialog',lambda dialog:dialog.accept());page.get_by_role('button',name='Delete report').click();expect(page.locator('#status')).to_have_text('Changes saved.');expect(page.locator('#reports')).to_contain_text('No bug reports.')
    for width in [320,768,1440]:
     page.set_viewport_size({'width':width,'height':1100});assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),width
-   page.screenshot(path='/tmp/aniloop-admin-write.png',full_page=True)
+   page.screenshot(path='/tmp/gameloop-admin-write.png',full_page=True)
    page.goto(url+'/#appearance');page.locator('[data-action="appearance:tab:picture"]').click();page.locator('[data-action="appearance:remove-picture"]').click();expect(page.locator('.appearance-status')).to_contain_text('Profile picture removed');assert ctx.request.get(url+'/api/account/picture').status==404
    assert not errors,errors;browser.close()
    print('PASS: real private profile upload/reload/removal/export privacy, no leaderboard pictures, regular-user denial, admin shard edits/report deletion, 320–1440px layouts and unchanged game save.')

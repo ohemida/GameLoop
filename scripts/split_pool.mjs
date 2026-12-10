@@ -1,7 +1,7 @@
 // Builds the browser copy of the pool. data/pool.json stays the full source of
 // truth (the Edge Function imports it); the browser loads data/pool-lite.json,
 // which drops fields the client never shows up front. Synopses are only needed
-// for one Anidle clue, so they live in data/synopsis.json and load lazily.
+// for one Gamedle clue, so they live in data/synopsis.json and load lazily.
 // Run after every pool update:  node scripts/split_pool.mjs
 import {readFile, writeFile} from 'node:fs/promises';
 import path from 'node:path';

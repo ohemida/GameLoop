@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {catalogIndex} from '../catalog.js';
-import {groupAnidleTags} from '../assets/anidle-tags.js';
+import {groupGamedleTags} from '../assets/anidle-tags.js';
 import {packRejectReason, themedEntries, packs} from '../assets/themed-packs.js';
 
 const entries = JSON.parse(readFileSync(new URL('../data/pool.json', import.meta.url))).anime;
@@ -49,7 +49,7 @@ test('pack catalogues omit anime and character suggestions from outside the conf
   }
 });
 
-test('Anidle groups hits before related values and hides misses plus excess known tags', () => {
+test('Gamedle groups hits before related values and hides misses plus excess known tags', () => {
   const tags = [
     ['O', 'miss'],
     ['Z', 'hit'],
@@ -59,7 +59,7 @@ test('Anidle groups hits before related values and hides misses plus excess know
     ['C', 'near'],
     ['D', 'near'],
   ];
-  assert.deepEqual(groupAnidleTags(tags), {
+  assert.deepEqual(groupGamedleTags(tags), {
     visible: [
       ['B', 'hit'],
       ['Z', 'hit'],
@@ -72,7 +72,7 @@ test('Anidle groups hits before related values and hides misses plus excess know
       ['O', 'miss'],
     ],
   });
-  assert.deepEqual(groupAnidleTags(tags, {limit: 4}), {
+  assert.deepEqual(groupGamedleTags(tags, {limit: 4}), {
     visible: [
       ['B', 'hit'],
       ['Z', 'hit'],

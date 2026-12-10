@@ -1,25 +1,25 @@
 -- Add-on for an existing setup.sql project. Run in Supabase SQL Editor.
 -- Does not delete accounts when installed. Only the signed-in owner can call it.
 BEGIN;
-ALTER TABLE public.aniloop_profiles ALTER COLUMN notice_version SET DEFAULT '2026-11-24.2';
-CREATE OR REPLACE FUNCTION public.aniloop_export_own_account()
+ALTER TABLE public.gameloop_profiles ALTER COLUMN notice_version SET DEFAULT '2026-11-24.2';
+CREATE OR REPLACE FUNCTION public.gameloop_export_own_account()
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
 DECLARE actor uuid := auth.uid(); result jsonb;
 BEGIN
  IF actor IS NULL THEN RAISE EXCEPTION 'Sign in first'; END IF;
  SELECT jsonb_build_object(
    'account',(SELECT jsonb_build_object('id',id,'email',email,'created_at',created_at) FROM auth.users WHERE id=actor),
-   'profile',(SELECT to_jsonb(p) FROM public.aniloop_profiles p WHERE id=actor),
-   'scores',COALESCE((SELECT jsonb_agg(to_jsonb(s)) FROM public.aniloop_scores s WHERE user_id=actor),'[]'::jsonb),
-   'friendships',COALESCE((SELECT jsonb_agg(to_jsonb(f)) FROM public.aniloop_friendships f WHERE actor IN(user_low,user_high)),'[]'::jsonb),
-   'wallet',COALESCE((SELECT jsonb_agg(to_jsonb(w)) FROM public.aniloop_wallets w WHERE user_id=actor),'[]'::jsonb),
-   'cosmetics',COALESCE((SELECT jsonb_agg(to_jsonb(c)) FROM public.aniloop_cosmetics c WHERE user_id=actor),'[]'::jsonb),
-   'dailyClaims',COALESCE((SELECT jsonb_agg(to_jsonb(d)) FROM public.aniloop_daily_claims d WHERE user_id=actor),'[]'::jsonb)
+   'profile',(SELECT to_jsonb(p) FROM public.gameloop_profiles p WHERE id=actor),
+   'scores',COALESCE((SELECT jsonb_agg(to_jsonb(s)) FROM public.gameloop_scores s WHERE user_id=actor),'[]'::jsonb),
+   'friendships',COALESCE((SELECT jsonb_agg(to_jsonb(f)) FROM public.gameloop_friendships f WHERE actor IN(user_low,user_high)),'[]'::jsonb),
+   'wallet',COALESCE((SELECT jsonb_agg(to_jsonb(w)) FROM public.gameloop_wallets w WHERE user_id=actor),'[]'::jsonb),
+   'cosmetics',COALESCE((SELECT jsonb_agg(to_jsonb(c)) FROM public.gameloop_cosmetics c WHERE user_id=actor),'[]'::jsonb),
+   'dailyClaims',COALESCE((SELECT jsonb_agg(to_jsonb(d)) FROM public.gameloop_daily_claims d WHERE user_id=actor),'[]'::jsonb)
  ) INTO result;
  RETURN result;
 END;
 $$;
-CREATE OR REPLACE FUNCTION public.aniloop_delete_own_account()
+CREATE OR REPLACE FUNCTION public.gameloop_delete_own_account()
 RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
 DECLARE actor uuid := auth.uid(); methods jsonb := auth.jwt()->'amr';
 BEGIN
@@ -36,8 +36,8 @@ BEGIN
  DELETE FROM auth.users WHERE id=actor;
 END;
 $$;
-REVOKE ALL ON FUNCTION public.aniloop_export_own_account() FROM PUBLIC,anon,authenticated;
-REVOKE ALL ON FUNCTION public.aniloop_delete_own_account() FROM PUBLIC,anon,authenticated;
-GRANT EXECUTE ON FUNCTION public.aniloop_export_own_account() TO authenticated;
-GRANT EXECUTE ON FUNCTION public.aniloop_delete_own_account() TO authenticated;
+REVOKE ALL ON FUNCTION public.gameloop_export_own_account() FROM PUBLIC,anon,authenticated;
+REVOKE ALL ON FUNCTION public.gameloop_delete_own_account() FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.gameloop_export_own_account() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.gameloop_delete_own_account() TO authenticated;
 COMMIT;

@@ -264,7 +264,7 @@ class Community:
         return self.match(value,[name for name in names if name] + anime.get('aliases',[]))
     @staticmethod
     def same_series(a,b):
-        # Seasons of one show share a 'series' key in the pool; in Anidle any of them counts (core.js sameSeries).
+        # Seasons of one show share a 'series' key in the pool; in Gamedle any of them counts (core.js sameSeries).
         return bool(a and b) and (a.get('canonicalId', a['id']) == b.get('canonicalId', b['id']) or
                                   bool(a.get('series')) and a.get('series') == b.get('series'))
     def recalculate(self,run):

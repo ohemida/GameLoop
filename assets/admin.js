@@ -46,7 +46,7 @@ async function request(path, payload) {
   if (!response.ok)
     throw new Error(
       response.status === 401
-        ? 'Sign in to your administrator account in AniLoop first.'
+        ? 'Sign in to your administrator account in GameLoop first.'
         : response.status === 403
           ? 'This account does not have administrator access.'
           : result.error || 'Unable to complete this action.',
@@ -145,7 +145,7 @@ function overview() {
     box.append(
       node(
         'p',
-        'Admin roles are locked: set the Edge Function secret ANILOOP_OWNER_ID to the owner’s account id to promote or remove admins here.',
+        'Admin roles are locked: set the Edge Function secret GAMELOOP_OWNER_ID to the owner’s account id to promote or remove admins here.',
         'muted small',
       ),
     );
@@ -522,7 +522,7 @@ const NAMES = {
   character: '♙ Characters',
   opening: '♫ Openings',
   ending: '♪ Endings',
-  anidle: '◈ Anidle',
+  anidle: '◈ Gamedle',
 };
 const thumb = (src) => {
   if (!src || !/^https:\/\//.test(src)) return null;

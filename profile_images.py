@@ -4,7 +4,7 @@ from community import APIError
 
 def clean_picture(value):
     if not isinstance(value,str) or not value.startswith('data:image/png;base64,') or len(value)>470000:
-        raise APIError('Upload a PNG profile picture prepared by AniLoop.')
+        raise APIError('Upload a PNG profile picture prepared by GameLoop.')
     try:
         raw=base64.b64decode(value.split(',',1)[1],validate=True)
         if not raw.startswith(b'\x89PNG\r\n\x1a\n'):raise ValueError()

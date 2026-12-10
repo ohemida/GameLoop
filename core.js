@@ -47,7 +47,7 @@ export const CATEGORIES = [
 ];
 export const MAX_SCORE = 100000;
 /** Blur radius (px at 480 px width) of a Covers question before and after its clue. */
-export const COVER_BLUR = [18, 6];
+export const COVER_BLUR = [22, 11];
 export const ZOOM = {
   id: 'zoom',
   name: 'Zoom',
@@ -324,7 +324,7 @@ export const normalize = (value) =>
 export function matches(value, options) {
   return Boolean(normalize(value)) && options.some((x) => normalize(x) === normalize(value));
 }
-/** Seasons of one show share a `series` key in the pool; in Anidle, guessing any of them counts. */
+/** Seasons of one show share a `series` key in the pool; in Gamedle, guessing any of them counts. */
 export function sameSeries(a, b) {
   return !!a && !!b && ((a.canonicalId || a.id) === (b.canonicalId || b.id) || (!!a.series && a.series === b.series));
 }
@@ -360,7 +360,7 @@ export function compareAnime(guess, target) {
 export function clueTarget(attempt) {
   return attempt < 13 ? 13 : attempt < 18 ? 18 : attempt < 22 ? 22 : null;
 }
-export function skipAnidle(session) {
+export function skipGamedle(session) {
   const g = session.games.anidle;
   if (g.done || g.attempt <= 3) return false;
   const target = clueTarget(g.attempt);
@@ -369,7 +369,7 @@ export function skipAnidle(session) {
   return true;
 }
 
-export function summarizeAnidle(guesses, entries, target, byId = new Map(entries.map((a) => [a.id, a]))) {
+export function summarizeGamedle(guesses, entries, target, byId = new Map(entries.map((a) => [a.id, a]))) {
   const summary = {
     year: {lower: null, upper: null, exact: null},
     score: {lower: null, upper: null, exact: null},

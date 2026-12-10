@@ -21,7 +21,7 @@ export class CloudRepository {
           ? 'Cloud service temporarily unavailable.'
           : data?.message?.includes('Administrator')
             ? 'Administrator access required.'
-            : 'Cloud request failed. Check the installed AniLoop SQL.',
+            : 'Cloud request failed. Check the installed GameLoop SQL.',
         response.status === 403 ? 403 : 503,
       );
     }
@@ -42,7 +42,7 @@ export class CloudRepository {
     if (!response.ok) {
       const data = await response.json().catch(() => null);
       if (data?.code === '23505') throw new GameError('This name or record already exists.', 409);
-      throw new GameError('Cloud request failed. Check the installed AniLoop SQL.', 503);
+      throw new GameError('Cloud request failed. Check the installed GameLoop SQL.', 503);
     }
     return true;
   }
@@ -50,7 +50,7 @@ export class CloudRepository {
     const unique = [...new Set(ids)].filter((id) => /^[0-9a-f-]{36}$/i.test(id)).slice(0, 250);
     if (!unique.length) return [];
     return this.request(
-      '/rest/v1/aniloop_runtime?' +
+      '/rest/v1/gameloop_runtime?' +
         new URLSearchParams({
           key: 'in.(' + unique.map((id) => `"account:${id}"`).join(',') + ')',
           select:
@@ -62,7 +62,7 @@ export class CloudRepository {
     const unique = [...new Set(ids)].filter((id) => /^[0-9a-f-]{36}$/i.test(id));
     if (!unique.length) return [];
     return this.request(
-      '/rest/v1/aniloop_scores?' +
+      '/rest/v1/gameloop_scores?' +
         new URLSearchParams({
           user_id: 'in.(' + unique.join(',') + ')',
           select: 'user_id,mode,score',
@@ -75,7 +75,7 @@ export class CloudRepository {
     return (
       (
         await this.request(
-          '/rest/v1/aniloop_profiles?' + new URLSearchParams({id: 'eq.' + id, select: 'id,username,created_at'}),
+          '/rest/v1/gameloop_profiles?' + new URLSearchParams({id: 'eq.' + id, select: 'id,username,created_at'}),
         )
       )[0] || null
     );
@@ -84,7 +84,7 @@ export class CloudRepository {
     return (
       (
         await this.request(
-          '/rest/v1/aniloop_profiles?' +
+          '/rest/v1/gameloop_profiles?' +
             new URLSearchParams({username: 'eq.' + name, select: 'id,username,created_at'}),
         )
       )[0] || null
@@ -92,13 +92,13 @@ export class CloudRepository {
   }
   async isAdmin(id) {
     return (
-      (await this.request('/rest/v1/aniloop_admins?' + new URLSearchParams({user_id: 'eq.' + id, select: 'user_id'})))
+      (await this.request('/rest/v1/gameloop_admins?' + new URLSearchParams({user_id: 'eq.' + id, select: 'user_id'})))
         .length > 0
     );
   }
   async list(prefix, limit = 100) {
     return this.request(
-      '/rest/v1/aniloop_runtime?' +
+      '/rest/v1/gameloop_runtime?' +
         new URLSearchParams({
           key: 'like.' + prefix + '%',
           select: 'key,owner_id,value,revision',
@@ -114,7 +114,7 @@ export class CloudRepository {
     for (;;) {
       const prefixFilter = 'key.like.' + prefix + '*';
       params.set('and', '(' + prefixFilter + (after ? ',key.gt.' + after : '') + ')');
-      const page = await this.request('/rest/v1/aniloop_runtime?' + params);
+      const page = await this.request('/rest/v1/gameloop_runtime?' + params);
       if (!page.length) return results;
       for (const row of page) results.push(row.value);
       after = page.at(-1).key;
@@ -123,7 +123,7 @@ export class CloudRepository {
   async cacheRuntime(key, value) {
     return this.mutate(
       'POST',
-      '/rest/v1/aniloop_runtime?on_conflict=key',
+      '/rest/v1/gameloop_runtime?on_conflict=key',
       {key, value},
       'resolution=merge-duplicates,return=minimal',
     );
@@ -139,7 +139,7 @@ export class CloudRepository {
     });
     // Supabase may cap the page size below our requested limit.
     for (;;) {
-      const page = await this.request('/rest/v1/aniloop_scores?' + params);
+      const page = await this.request('/rest/v1/gameloop_scores?' + params);
       if (!page.length) break;
       rows.push(...page);
       params.set('id', 'gt.' + page.at(-1).id);
@@ -150,7 +150,7 @@ export class CloudRepository {
     const unique = [...new Set(ids)].filter((id) => /^[0-9a-f-]{36}$/i.test(id)).slice(0, 250);
     if (!unique.length) return new Map();
     const rows = await this.request(
-      '/rest/v1/aniloop_profiles?' + new URLSearchParams({id: 'in.(' + unique.join(',') + ')', select: 'id,username'}),
+      '/rest/v1/gameloop_profiles?' + new URLSearchParams({id: 'in.(' + unique.join(',') + ')', select: 'id,username'}),
     );
     return new Map(rows.map((row) => [row.id, row.username]));
   }
@@ -158,7 +158,7 @@ export class CloudRepository {
     return (
       (
         await this.request(
-          '/rest/v1/aniloop_runtime?' + new URLSearchParams({key: 'eq.' + key, select: 'key,owner_id,value,revision'}),
+          '/rest/v1/gameloop_runtime?' + new URLSearchParams({key: 'eq.' + key, select: 'key,owner_id,value,revision'}),
         )
       )[0] || null
     );
@@ -168,7 +168,7 @@ export class CloudRepository {
     const unique = [...new Set(ids)].filter((id) => /^[0-9a-f-]{36}$/i.test(id)).slice(0, 250);
     if (!unique.length) return [];
     const rows = await this.request(
-      '/rest/v1/aniloop_runtime?' +
+      '/rest/v1/gameloop_runtime?' +
         new URLSearchParams({
           key: 'in.(' + unique.map((id) => `"account:${id}"`).join(',') + ')',
           select: 'owner_id,value',
@@ -194,7 +194,7 @@ export class CloudRepository {
       limit: '20000',
     });
     if (since) params.set('created_at', 'gte.' + since);
-    return this.request('/rest/v1/aniloop_scores?' + params);
+    return this.request('/rest/v1/gameloop_scores?' + params);
   }
   async dailyStreak(actor, day, adjustment = null) {
     return dailyStreak(await this.dailyDates(actor, day), day, adjustment);
@@ -211,7 +211,7 @@ export class CloudRepository {
     });
     // Supabase may cap the page size below our requested limit.
     for (;;) {
-      const rows = await this.request('/rest/v1/aniloop_scores?' + params);
+      const rows = await this.request('/rest/v1/gameloop_scores?' + params);
       if (!rows.length) break;
       for (const row of rows) days.push(row.quiz_day);
       params.set('id', 'gt.' + rows.at(-1).id);
@@ -220,7 +220,7 @@ export class CloudRepository {
   }
   async pendingPictures(limit = 50) {
     return this.request(
-      '/rest/v1/aniloop_runtime?' +
+      '/rest/v1/gameloop_runtime?' +
         new URLSearchParams({
           key: 'like.account:%',
           'value->>pictureStatus': 'in.(pending,private)',
@@ -247,7 +247,7 @@ export class CloudTransaction {
     if (this.writes.has(key)) return this.writes.get(key).delete ? null : this.writes.get(key).value;
     if (!this.rows.has(key)) {
       const rows = await this.repository.request(
-        '/rest/v1/aniloop_runtime?' + new URLSearchParams({key: 'eq.' + key, select: 'key,owner_id,value,revision'}),
+        '/rest/v1/gameloop_runtime?' + new URLSearchParams({key: 'eq.' + key, select: 'key,owner_id,value,revision'}),
       );
       this.rows.set(key, rows[0] || {key, revision: 0, value: null});
     }
@@ -263,7 +263,7 @@ export class CloudTransaction {
   }
   async commit() {
     if (!this.writes.size && !this.score) return true;
-    return this.repository.request('/rest/v1/rpc/aniloop_cloud_commit', {
+    return this.repository.request('/rest/v1/rpc/gameloop_cloud_commit', {
       p_actor: this.actor,
       p_reads: [...this.rows.values()].map(({key, revision}) => ({key, revision})),
       p_writes: [...this.writes.values()],

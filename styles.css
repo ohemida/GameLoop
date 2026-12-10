@@ -934,7 +934,7 @@ dialog {
     min-height: 230px;
   }
 }
-/* AniLoop arcade layout */
+/* GameLoop arcade layout */
 .sidebar {
   overflow-y: auto;
 }
@@ -7094,7 +7094,7 @@ body::before {
 }
 
 /* Avatar decorations live on the frame; the image follows its shape. */
-.aniloop-avatar {
+.gameloop-avatar {
   --frame-unit: clamp(0.75px, calc(var(--avatar-size) / 44), 2px);
   position: relative;
   display: inline-grid;
@@ -7105,7 +7105,7 @@ body::before {
   border-radius: 50%;
   isolation: isolate;
 }
-.aniloop-avatar .avatar-image {
+.gameloop-avatar .avatar-image {
   position: absolute;
   inset: 0;
   display: block;
@@ -7114,8 +7114,8 @@ body::before {
   object-fit: cover;
   border-radius: inherit;
 }
-.aniloop-avatar::before,
-.aniloop-avatar::after {
+.gameloop-avatar::before,
+.gameloop-avatar::after {
   pointer-events: none;
 }
 
@@ -7442,7 +7442,7 @@ body::before {
 }
 
 /* ==== Hub (formerly assets/hub.css) ==== */
-/* AniLoop game picker: compact top navigation, artwork, and a quieter home. */
+/* GameLoop game picker: compact top navigation, artwork, and a quieter home. */
 html,
 body {
   overscroll-behavior-y: none;
@@ -9733,7 +9733,7 @@ body {
   border-radius: 16px;
 }
 
-/* =========================== Anidle =========================== */
+/* =========================== Gamedle =========================== */
 .anidle-track {
   max-width: 720px;
   margin: 0 auto 22px;
@@ -9955,7 +9955,7 @@ body {
   box-shadow: 0 5px 0 rgb(0 0 0 / 0.4);
 }
 
-/* ===================== Anidle: rounded comparison table ===================== */
+/* ===================== Gamedle: rounded comparison table ===================== */
 .anidle-table-head {
   display: flex;
   flex-wrap: wrap;
@@ -10320,7 +10320,7 @@ input.range::-moz-range-track {
   background: color-mix(in srgb, var(--paper) 55%, var(--tile));
 }
 
-/* Anidle table: columns sized for real values; short values never break. */
+/* Gamedle table: columns sized for real values; short values never break. */
 .anidle-table th:nth-child(5) {
   width: 9%;
 }
@@ -11138,7 +11138,7 @@ dialog.scene-dialog .dialog-head {
   font-weight: 700;
 }
 
-/* AniLoop Wrapped */
+/* GameLoop Wrapped */
 .wrapped-banner {
   display: flex;
   flex-wrap: wrap;
@@ -11503,4 +11503,62 @@ dialog.scene-dialog .dialog-head {
   padding: 8px 0 12px;
   font-weight: 600;
   box-shadow: none;
+}
+
+/* GameLoop image rounds: Artwork (official art, optional second piece or cover clue) and Covers (blurred box art). */
+.image-round {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.image-round img {
+  display: block;
+  max-width: 100%;
+  border-radius: var(--radius, 16px);
+}
+.image-round-main,
+.image-round-extra {
+  max-height: min(62vh, 560px);
+  object-fit: contain;
+}
+.image-round-extra {
+  max-width: calc(50% - 7px);
+}
+.artwork-round:has(.image-round-extra) .image-round-main {
+  max-width: calc(50% - 7px);
+}
+.image-round-cover {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+}
+.image-round-cover img {
+  width: 160px;
+  overflow: hidden;
+}
+.image-round-cover figcaption {
+  font-size: 0.8rem;
+  color: var(--muted, #a6a2ab);
+}
+.cover-round {
+  overflow: hidden;
+  border-radius: var(--radius, 16px);
+  width: fit-content;
+  margin-inline: auto;
+}
+.image-round-cover-main {
+  width: min(360px, 80vw);
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  transform: scale(1.06);
+}
+@media (max-width: 640px) {
+  .image-round-extra,
+  .artwork-round:has(.image-round-extra) .image-round-main {
+    max-width: 100%;
+  }
 }

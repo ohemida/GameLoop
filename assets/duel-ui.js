@@ -21,8 +21,8 @@ export function createDuelUI(ctx) {
   let queuedTime = null;
   let time = (() => {
     try {
-      return TIMES.some(([id]) => id === localStorage.getItem('aniloop-duel-time'))
-        ? localStorage.getItem('aniloop-duel-time')
+      return TIMES.some(([id]) => id === localStorage.getItem('gameloop-duel-time'))
+        ? localStorage.getItem('gameloop-duel-time')
         : 'quick';
     } catch {
       return 'quick';
@@ -171,7 +171,7 @@ export function createDuelUI(ctx) {
         if (!queued && TIMES.some(([id]) => id === value)) {
           time = value;
           try {
-            localStorage.setItem('aniloop-duel-time', value);
+            localStorage.setItem('gameloop-duel-time', value);
           } catch {}
           ctx.render();
         }

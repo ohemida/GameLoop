@@ -85,11 +85,16 @@ class CommunityTests(unittest.TestCase):
                 altered = copy.deepcopy(run)
                 altered['games']['zoom']['answers'][0]['hints'] = hints
                 self.service.recalculate(altered)
-        no_still = next(a for a in self.service.catalog.values() if not a.get('screenshots'))
+        # Every game in the pool has screenshots, so strip them from one entry to check the guard.
+        no_still = next(iter(self.service.catalog.values()))
+        stills = no_still.pop('screenshots')
         altered = copy.deepcopy(run)
         altered['games']['zoom']['questions'][0] = no_still['id']
-        with self.assertRaises(APIError):
-            self.service.recalculate(altered)
+        try:
+            with self.assertRaises(APIError):
+                self.service.recalculate(altered)
+        finally:
+            no_still['screenshots'] = stills
         run.update(mode='daily', seed=date.today().isoformat())
         self.assertEqual(self.service.recalculate(run)[2], 100000)
 

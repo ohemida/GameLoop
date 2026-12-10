@@ -17,23 +17,6 @@ class MyListTests(unittest.TestCase):
         with self.community.db() as db:
             db.executemany('INSERT INTO users VALUES(?,?,?,0)', [(1, 'One', 'x'), (2, 'Two', 'x')])
 
-    def test_import_saves_only_matched_group_ids_and_can_clear_them(self):
-        captured = []
-        def fetch(name):
-            captured.append(name)
-            return {16498, 20958, 1535, -1}
-
-        lists = MyList(self.community, fetch)
-        result = lists.change(self.user, {'action': 'import', 'username': ' PublicName '})
-        self.assertEqual(captured, ['PublicName'])
-        self.assertEqual(set(result['ids']), {'al-16498', 'al-1535'})
-        self.assertEqual(lists.get({'id': 2}), {'ids': []})
-        with self.community.db() as db:
-            data = db.execute('SELECT pool_ids FROM my_list').fetchone()[0]
-            self.assertNotIn('PublicName', data)
-            self.assertEqual(json.loads(data), result['ids'])
-        self.assertEqual(lists.change(self.user, {'action': 'clear'}), {'ids': []})
-
     def test_provider_pagination_uses_the_two_watching_statuses(self):
         def opener(request, timeout):
             self.assertEqual(request.full_url, 'https://graphql.anilist.co')

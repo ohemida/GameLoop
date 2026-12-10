@@ -6,7 +6,7 @@ import json,os,sys,uuid
 from playwright.sync_api import sync_playwright,expect
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 from test_community import complete_round
-URL=os.environ.get('ANILOOP_URL','http://localhost:8100');PACK=json.loads((ROOT/'data/pool.json').read_text(encoding='utf-8'));ANIME={a['id']:a for a in PACK['anime']}
+URL=os.environ.get('GAMELOOP_URL','http://localhost:8100');PACK=json.loads((ROOT/'data/pool.json').read_text(encoding='utf-8'));ANIME={a['id']:a for a in PACK['anime']}
 def click(page,action):page.locator('[data-action="'+action+'"]:visible').first.click()
 def snapshot(page,code):return page.request.get(URL+'/api/rooms/view?code='+code).json()['room']
 def register(page,name):
@@ -85,9 +85,9 @@ with sync_playwright() as pw:
     click(host,'social:leave');expect(friend.locator('.room-player small').first).to_contain_text('Host',timeout=10000);click(friend,'social:leave')
     print('PASS: party individual answers and scores, host waits for all players, host transfer and mobile layouts')
     fixture=complete_round(SimpleNamespace(catalog=ANIME,pack_key=PACK['key']))
-    host.evaluate('''fixture=>{const s=JSON.parse(localStorage.getItem('aniloop-state-v1'));s.mode='daily';for(const [key,g] of Object.entries(fixture.games)){Object.assign(s.daily.games[key],g);const count=key==='anidle'?1:3;s.daily.games[key].index=count-1;s.daily.games[key].scores=Array(count).fill(key==='opening'||key==='ending'?5000:10000);}localStorage.setItem('aniloop-state-v1',JSON.stringify(s));}''',fixture)
+    host.evaluate('''fixture=>{const s=JSON.parse(localStorage.getItem('gameloop-state-v1'));s.mode='daily';for(const [key,g] of Object.entries(fixture.games)){Object.assign(s.daily.games[key],g);const count=key==='anidle'?1:3;s.daily.games[key].index=count-1;s.daily.games[key].scores=Array(count).fill(key==='opening'||key==='ending'?5000:10000);}localStorage.setItem('gameloop-state-v1',JSON.stringify(s));}''',fixture)
     open_app(host,URL+'/?qa='+uuid.uuid4().hex+'#home?mode=daily',wait_until='domcontentloaded');host.locator('.completion').wait_for();click(host,'social:claim');expect(host.locator('.reward-claimed')).to_be_visible();expect(host.locator('.streak-ring strong')).to_have_text('1');expect(host.locator('.shard-balance')).to_contain_text('100')
-    daily=host.evaluate("JSON.parse(localStorage.getItem('aniloop-state-v1')).daily")
+    daily=host.evaluate("JSON.parse(localStorage.getItem('gameloop-state-v1')).daily")
     duplicate=host.request.post(URL+'/api/rewards/claim',data={'round':daily});assert duplicate.status==409
     click(host,'rewards');expect(host.locator('.daily-day.today')).to_have_class('daily-day claimed today');host.screenshot(path=str(ROOT/'qa/daily-reward-claimed.png'),full_page=True)
     for width in [320,390,768]:

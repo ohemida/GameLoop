@@ -40,8 +40,8 @@ class Reminders:
     def __init__(self, daily, sender=None, public_key=None):
         self.daily = daily
         self.community = daily.community
-        self.private_key = os.environ.get('ANILOOP_VAPID_PRIVATE_KEY', '')
-        self.public_key = public_key or (os.environ.get('ANILOOP_VAPID_PUBLIC_KEY', '') if self.private_key else '')
+        self.private_key = os.environ.get('GAMELOOP_VAPID_PRIVATE_KEY', '')
+        self.public_key = public_key or (os.environ.get('GAMELOOP_VAPID_PUBLIC_KEY', '') if self.private_key else '')
         self.sender = sender or self.send
         self.stopped = threading.Event()
         self.thread = None
@@ -92,7 +92,7 @@ class Reminders:
         try:
             with PushSession() as session:
                 response = webpush(subscription, json.dumps({'body': body}), vapid_private_key=self.private_key,
-                                   vapid_claims={'sub': 'mailto:dailyaniloop@gmail.com'},
+                                   vapid_claims={'sub': 'mailto:dailygameloop@gmail.com'},
                                    requests_session=session, ttl=3600, timeout=8)
             return response.status_code
         except WebPushException as error:

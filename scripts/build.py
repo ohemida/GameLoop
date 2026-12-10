@@ -6,8 +6,8 @@ try:
 except ImportError:
     from prepare_release import prepare,ROOT
 
-MARKER='.aniloop-build.json'
-GENERATOR='aniloop-clean-build-v1'
+MARKER='.gameloop-build.json'
+GENERATOR='gameloop-clean-build-v1'
 
 def hashes(directory):
     result={}
@@ -34,7 +34,7 @@ def build(output=None,prepare_fn=prepare):
     if output.name!='build':raise ValueError('Output directory must be named build.')
     check_replaceable(output)
     # Generate completely before replacing a previously generated, unchanged build.
-    with tempfile.TemporaryDirectory(prefix='.aniloop-build-',dir=output.parent) as staging:
+    with tempfile.TemporaryDirectory(prefix='.gameloop-build-',dir=output.parent) as staging:
         staging=Path(staging);pending=staging/'package';prepare_fn(pending)
         (pending/'BUILD_STATUS.json').write_text(json.dumps({
             'artifact':'repository-and-python-backend',

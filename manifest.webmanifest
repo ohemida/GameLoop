@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "AniLoop",
-  "short_name": "AniLoop",
-  "description": "Five ways to guess the anime.",
+  "name": "GameLoop",
+  "short_name": "GameLoop",
+  "description": "Five ways to guess the game.",
   "start_url": "./#home",
   "scope": "./",
   "display": "standalone",

@@ -3,15 +3,15 @@
 services:
   app:
     build: .
-    image: aniloop:production-local
+    image: gameloop:production-local
     environment:
       HOST: 0.0.0.0
       PORT: 8097
-      ANILOOP_DB: /app/.runtime/community.sqlite3
-      ANILOOP_PUBLIC_ORIGIN: https://${ANILOOP_SITE:?Set the exact HTTPS hostname, optionally with port}
-      ANILOOP_SECURE_COOKIES: '1'
-      ANILOOP_MANAGED_BACKUPS: '1'
-      ANILOOP_ACCESS_LOG: '0'
+      GAMELOOP_DB: /app/.runtime/community.sqlite3
+      GAMELOOP_PUBLIC_ORIGIN: https://${GAMELOOP_SITE:?Set the exact HTTPS hostname, optionally with port}
+      GAMELOOP_SECURE_COOKIES: '1'
+      GAMELOOP_MANAGED_BACKUPS: '1'
+      GAMELOOP_ACCESS_LOG: '0'
     volumes:
       - accounts:/app/.runtime
       - cache:/app/.tools
@@ -30,10 +30,10 @@ services:
   proxy:
     image: caddy:2-alpine
     environment:
-      ANILOOP_SITE: ${ANILOOP_SITE:?Set the exact HTTPS hostname, optionally with port}
+      GAMELOOP_SITE: ${GAMELOOP_SITE:?Set the exact HTTPS hostname, optionally with port}
     ports:
-      - '${ANILOOP_BIND:-127.0.0.1}:${ANILOOP_HTTP_PORT:-80}:80'
-      - '${ANILOOP_BIND:-127.0.0.1}:${ANILOOP_HTTPS_PORT:-443}:${ANILOOP_TLS_TARGET_PORT:-443}'
+      - '${GAMELOOP_BIND:-127.0.0.1}:${GAMELOOP_HTTP_PORT:-80}:80'
+      - '${GAMELOOP_BIND:-127.0.0.1}:${GAMELOOP_HTTPS_PORT:-443}:${GAMELOOP_TLS_TARGET_PORT:-443}'
     volumes:
       - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
       - certificates:/data

@@ -6,11 +6,6 @@ import {createSession, practiceCategories} from '../core.js';
 
 const pool = JSON.parse(readFileSync(new URL('../data/pool.json', import.meta.url))).anime;
 
-test('a later season and its original match only one pool title', () => {
-  assert.deepEqual(matchAniListIds(pool, [20958, 16498, 1535, -1]), ['al-16498', 'al-1535']);
-  assert.deepEqual(matchAniListIds(pool, [20958]), ['al-16498']);
-});
-
 test('public import asks only for watching and completed media IDs across pages', async () => {
   const medias = await fetchAniList('PublicName', async (url, init) => {
     assert.equal(url, 'https://graphql.anilist.co');

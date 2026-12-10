@@ -145,7 +145,7 @@ export class CloudService {
         ['sign'],
       );
     const bytes = new Uint8Array(
-      await crypto.subtle.sign('HMAC', key, encoder.encode(`aniloop-daily:${this.pack.key}:${day}`)),
+      await crypto.subtle.sign('HMAC', key, encoder.encode(`gameloop-daily:${this.pack.key}:${day}`)),
     );
     return [...bytes.slice(0, 16)].map((b) => b.toString(16).padStart(2, '0')).join('');
   }
@@ -175,7 +175,7 @@ export class CloudService {
   }
   // Key for sealed media links; falls back to a fixed value only where no Daily secret exists (local tests).
   get mediaSecret() {
-    return this.dailySecret || 'aniloop-local-media-key';
+    return this.dailySecret || 'gameloop-local-media-key';
   }
   /** The browser's copy of a ranked session: unanswered questions are masked (see mask.js). */
   maskedSession(session, prefix, salt) {
@@ -479,7 +479,7 @@ export class CloudService {
     const username = cleanText(metadata.username, 24);
     check(/^[A-Za-z0-9_-]{3,24}$/.test(username), 'Choose a public username before continuing.');
     const result = await this.repo.request(
-      '/rest/v1/rpc/aniloop_cloud_create_profile',
+      '/rest/v1/rpc/gameloop_cloud_create_profile',
       {
         p_actor: actor,
         p_username: username,
@@ -602,7 +602,7 @@ export class CloudService {
       return {background: backgroundView(value)};
     });
   }
-  // Raw yearly results for AniLoop Wrapped; the browser builds the recap from them.
+  // Raw yearly results for GameLoop Wrapped; the browser builds the recap from them.
   async wrapped(actor, requested) {
     const now = new Date();
     const year = Number(requested) || releasedWrappedYear(now);
@@ -647,7 +647,7 @@ export class CloudService {
           rounds: row.value.played,
           wins: row.value.wins,
         }));
-    } else rows = await this.repo.request('/rest/v1/rpc/aniloop_duel_leaderboard', {});
+    } else rows = await this.repo.request('/rest/v1/rpc/gameloop_duel_leaderboard', {});
     const looks = await this.looksFor(rows.map(({userId}) => userId));
     return {
       scope: 'global',
@@ -682,7 +682,7 @@ export class CloudService {
     if (q.get('mode') === 'duel') return this.duelLeaderboard(actor, q.get('time'));
     const challenge = challengeMode(q.get('mode'));
     if (challenge?.ranked) {
-      const rows = await this.repo.request('/rest/v1/rpc/aniloop_challenge_leaderboard', {p_mode: challenge.id});
+      const rows = await this.repo.request('/rest/v1/rpc/gameloop_challenge_leaderboard', {p_mode: challenge.id});
       const looks = await this.looksFor(rows.map(({userId}) => userId));
       return {
         scope: 'global',
@@ -705,7 +705,7 @@ export class CloudService {
       'Invalid leaderboard filter.',
     );
     if (scope === 'friends') return this.friendsLeaderboard(actor, mode, period);
-    const rows = await this.repo.request('/rest/v1/rpc/aniloop_cloud_leaderboard', {p_mode: mode, p_period: period});
+    const rows = await this.repo.request('/rest/v1/rpc/gameloop_cloud_leaderboard', {p_mode: mode, p_period: period});
     const looks = rows.length
       ? await this.looksFor(rows.map((r) => r.userId).filter(validId)).catch(() => new Map())
       : new Map();
@@ -820,7 +820,7 @@ export class CloudService {
     check(['request', 'accept', 'decline', 'cancel', 'remove'].includes(action), 'Unknown friend action.');
     if (action === 'request') {
       const name = cleanText(payload.username, 24);
-      check(/^[A-Za-z0-9_-]{3,24}$/.test(name), 'Enter an exact AniLoop username.');
+      check(/^[A-Za-z0-9_-]{3,24}$/.test(name), 'Enter an exact GameLoop username.');
       const target = await this.repo.findProfile(name);
       check(target, 'No player has that username.', 404);
       check(target.id !== actor, 'Choose another player to add as a friend.');
@@ -905,7 +905,7 @@ export class CloudService {
     const accepted = rows.filter((x) => x.id === actor || x.row?.value?.status === 'accepted').map((x) => x.id);
     const profiles = await Promise.all(ids.map((id) => this.repo.profile(id)));
     const names = new Map(profiles.filter(Boolean).map((p) => [p.id, p.username]));
-    const scores = await this.repo.request('/rest/v1/rpc/aniloop_cloud_friend_scores', {p_ids: accepted, p_day: day});
+    const scores = await this.repo.request('/rest/v1/rpc/gameloop_cloud_friend_scores', {p_ids: accepted, p_day: day});
     const result = new Map(scores.map((x) => [x.id, x]));
     const days = Array.from({length: 7}, (_, i) => {
       const d = new Date(date);
@@ -1149,10 +1149,10 @@ export class CloudService {
     return result;
   }
   async exportAccount(actor, jwt) {
-    const data = await this.repo.request('/rest/v1/rpc/aniloop_export_own_account', {}, jwt);
+    const data = await this.repo.request('/rest/v1/rpc/gameloop_export_own_account', {}, jwt);
     const own = await this.repo.getRuntime('account:' + actor);
     const rows = await this.repo.request(
-      '/rest/v1/aniloop_runtime?' + new URLSearchParams({owner_id: 'eq.' + actor, select: 'key,value,revision'}),
+      '/rest/v1/gameloop_runtime?' + new URLSearchParams({owner_id: 'eq.' + actor, select: 'key,value,revision'}),
     );
     return {
       cloud: data,
@@ -1160,7 +1160,7 @@ export class CloudService {
     };
   }
   async deleteAccount(actor, jwt) {
-    await this.repo.request('/rest/v1/rpc/aniloop_delete_own_account', {}, jwt);
+    await this.repo.request('/rest/v1/rpc/gameloop_delete_own_account', {}, jwt);
     return {ok: true};
   }
   async save(actor, payload, readOnly) {
@@ -1262,7 +1262,7 @@ export class CloudService {
       byId = animeIndex(this.pack);
     const title = (a) => (a ? a.englishTitle || a.alternativeTitle || a.title : 'Unknown anime'),
       song = (m) => (m ? [m.song, m.artist].filter(Boolean).join(' – ') : '');
-    // Game order (Screenshots, Characters, Openings, Endings, Anidle); the database does not keep key order.
+    // Game order (Screenshots, Characters, Openings, Endings, Gamedle); the database does not keep key order.
     const categories = sessionCategories(session)
       .map((c) => [c.id, session.games[c.id]])
       .map(([id, g]) => ({
@@ -1311,15 +1311,15 @@ export class CloudService {
     });
     if (q) profileQuery.set('username', 'ilike.*' + q + '*');
     const [profiles, admins, reports] = await Promise.all([
-      this.repo.request('/rest/v1/aniloop_profiles?' + profileQuery),
-      this.repo.request('/rest/v1/aniloop_admins?select=user_id'),
+      this.repo.request('/rest/v1/gameloop_profiles?' + profileQuery),
+      this.repo.request('/rest/v1/gameloop_admins?select=user_id'),
       this.repo.list('report:', 100),
     ]);
     const ids = profiles.map((p) => p.id),
       [wallets, briefs, scores] = await Promise.all([
         ids.length
           ? this.repo.request(
-              '/rest/v1/aniloop_wallets?' +
+              '/rest/v1/gameloop_wallets?' +
                 new URLSearchParams({user_id: 'in.(' + ids.join(',') + ')', select: 'user_id,shards'}),
             )
           : [],
@@ -1582,7 +1582,7 @@ export class CloudService {
       if (typeof this.repo.mutate === 'function')
         await this.repo.mutate(
           'DELETE',
-          '/rest/v1/aniloop_scores?' +
+          '/rest/v1/gameloop_scores?' +
             new URLSearchParams({user_id: 'eq.' + target, mode: 'eq.daily', seed: 'eq.' + day}),
         );
       return {ok: true};
@@ -1592,11 +1592,11 @@ export class CloudService {
       check(typeof this.repo.mutate === 'function', 'Not available here.');
       const params = new URLSearchParams({user_id: 'eq.' + target});
       if (payload.mode !== 'all') params.set('mode', 'eq.' + payload.mode);
-      await this.repo.mutate('DELETE', '/rest/v1/aniloop_scores?' + params);
+      await this.repo.mutate('DELETE', '/rest/v1/gameloop_scores?' + params);
       if (payload.mode !== 'infinity')
         await this.repo.mutate(
           'DELETE',
-          '/rest/v1/aniloop_runtime?' + new URLSearchParams({owner_id: 'eq.' + target, key: 'like.daily-result:*'}),
+          '/rest/v1/gameloop_runtime?' + new URLSearchParams({owner_id: 'eq.' + target, key: 'like.daily-result:*'}),
         );
       return {ok: true};
     }
@@ -1606,18 +1606,18 @@ export class CloudService {
       check(!this.owners.has(target), 'The owner always keeps administrator access.');
       check(typeof this.repo.mutate === 'function', 'Not available here.');
       if (payload.admin)
-        await this.repo.mutate('POST', '/rest/v1/aniloop_admins?on_conflict=user_id', {user_id: target}).catch((e) => {
+        await this.repo.mutate('POST', '/rest/v1/gameloop_admins?on_conflict=user_id', {user_id: target}).catch((e) => {
           if (e.status !== 409) throw e;
         });
       else
-        await this.repo.mutate('DELETE', '/rest/v1/aniloop_admins?' + new URLSearchParams({user_id: 'eq.' + target}));
+        await this.repo.mutate('DELETE', '/rest/v1/gameloop_admins?' + new URLSearchParams({user_id: 'eq.' + target}));
       return {ok: true};
     }
     if (payload.action === 'rename') {
       const name = String(payload.username || '');
       check(validId(target) && /^[A-Za-z0-9_-]{3,24}$/.test(name), 'Usernames use 3 to 24 letters, numbers, _ or -.');
       check(typeof this.repo.mutate === 'function', 'Not available here.');
-      await this.repo.mutate('PATCH', '/rest/v1/aniloop_profiles?' + new URLSearchParams({id: 'eq.' + target}), {
+      await this.repo.mutate('PATCH', '/rest/v1/gameloop_profiles?' + new URLSearchParams({id: 'eq.' + target}), {
         username: name,
       });
       return {ok: true};

@@ -3,7 +3,7 @@ from privacy_fixture import open_app
 from pathlib import Path
 import os,json,urllib.request
 from playwright.sync_api import sync_playwright,expect
-ROOT=Path(__file__).resolve().parents[1];PACK=json.loads((ROOT/'data/pool.json').read_text(encoding='utf-8'));URL=os.environ.get('ANILOOP_URL','http://localhost:8097')
+ROOT=Path(__file__).resolve().parents[1];PACK=json.loads((ROOT/'data/pool.json').read_text(encoding='utf-8'));URL=os.environ.get('GAMELOOP_URL','http://localhost:8097')
 def click(p,a):p.locator(f'[data-action="{a}"]:visible').first.click()
 with sync_playwright() as pw:
  b=pw.chromium.launch(headless=True);p=b.new_page(viewport={'width':1440,'height':1000},reduced_motion='reduce');errors=[];p.set_default_timeout(120000);p.on('pageerror',lambda e:errors.append(str(e)))
@@ -30,7 +30,7 @@ with sync_playwright() as pw:
  p.locator('#library-category').select_option('all');p.locator('#library-search').fill(target['title']);p.wait_for_timeout(250)
  click(p,'edit:'+target['id']);p.locator('#opening-start').fill('20');p.locator('#opening-end').fill('40')
  p.locator('form[data-form=editor] button[type=submit]').click();expect(p.locator('#toast')).to_contain_text('Media saved')
- saved=p.evaluate('''async()=>{const db=await new Promise((resolve,reject)=>{const r=indexedDB.open('aniloop-media',1);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});return await new Promise(resolve=>{const r=db.transaction('packs').objectStore('packs').get('custom');r.onsuccess=()=>resolve(r.result);});}''')
+ saved=p.evaluate('''async()=>{const db=await new Promise((resolve,reject)=>{const r=indexedDB.open('gameloop-media',1);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});return await new Promise(resolve=>{const r=db.transaction('packs').objectStore('packs').get('custom');r.onsuccess=()=>resolve(r.result);});}''')
  a=next(a for a in saved['anime'] if a['id']==target['id']);assert a['opening']['videoWindow']=={'startSeconds':20,'endSeconds':40}
  print('PASS: opening time window 20–40 seconds is saved to the media pack')
  assert not errors,errors;b.close();print('ALL LARGE-POOL CHECKS PASSED')

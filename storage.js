@@ -1,4 +1,4 @@
-const STATE_KEY = 'aniloop-state-v1';
+const STATE_KEY = 'gameloop-state-v1';
 let stateScope = null;
 function stateKey() {
   return stateScope ? `${STATE_KEY}:${stateScope}` : STATE_KEY;
@@ -19,7 +19,7 @@ export function writeState(state) {
 let dbPromise;
 function db() {
   return (dbPromise ??= new Promise((resolve, reject) => {
-    const r = indexedDB.open('aniloop-media', 1);
+    const r = indexedDB.open('gameloop-media', 1);
     r.onupgradeneeded = () => r.result.createObjectStore('packs');
     r.onsuccess = () => resolve(r.result);
     r.onerror = () => reject(r.error);
@@ -122,7 +122,10 @@ export function validatePack(pack) {
           w.endFraction > w.startFraction;
         if (!seconds && !fractions) throw new Error('Invalid video window: ' + a.id);
       }
-      if (!m.demo && !safeURL(m.audio) && !safeURL(m.video)) throw new Error(`Missing ${key} source: ${a.id}`);
+      const images = key === 'opening' ? m.images : m.image ? [m.image] : null;
+      const hasImages = Array.isArray(images) && images.length > 0 && images.every(safeURL);
+      if (!m.demo && !safeURL(m.audio) && !safeURL(m.video) && !hasImages)
+        throw new Error(`Missing ${key} source: ${a.id}`);
       if (
         m.demo &&
         (!Array.isArray(m.notes) ||

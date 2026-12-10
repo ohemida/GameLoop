@@ -32,7 +32,7 @@ with tempfile.TemporaryDirectory() as folder:
     try:
       with sync_playwright() as pw:
         browser=pw.chromium.launch();context=browser.new_context();page=context.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
-        open_app(page,URL,wait_until='networkidle');saved=page.evaluate("localStorage.getItem('aniloop-state-v1')")
+        open_app(page,URL,wait_until='networkidle');saved=page.evaluate("localStorage.getItem('gameloop-state-v1')")
         click(page,'account');click(page,'register');expect(page.locator('#account-email')).to_be_visible()
         for width in [320,390,768]:
             page.set_viewport_size({'width':width,'height':1000});assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),width
@@ -44,18 +44,18 @@ with tempfile.TemporaryDirectory() as folder:
         with server.community.db() as db:assert db.execute('SELECT count(*) FROM users').fetchone()[0]==0
         page.locator('#account-password').fill('Cloud private password!');page.locator('form[data-community-form=login] button[type=submit]').click()
         expect(page.locator('dialog')).not_to_be_visible();click(page,'account')
-        expect(page.locator('main')).to_contain_text('Supabase account · Game data on this AniLoop server')
-        cookie=next(c for c in context.cookies() if c['name']=='aniloop_session');assert cookie['httpOnly'] and cookie['sameSite']=='Lax' and cookie['value'].startswith('sb.')
+        expect(page.locator('main')).to_contain_text('Supabase account · Game data on this GameLoop server')
+        cookie=next(c for c in context.cookies() if c['name']=='gameloop_session');assert cookie['httpOnly'] and cookie['sameSite']=='Lax' and cookie['value'].startswith('sb.')
         assert 'access-private' not in page.evaluate('JSON.stringify(localStorage)')
         assert 'refresh-private' not in page.evaluate('JSON.stringify(localStorage)')
         # Backend auth recreation and minor notice revisions must not prompt again.
-        page.evaluate("const p=JSON.parse(localStorage.getItem('aniloop-privacy-v1'));p.policyVersion='2026-11-24.2';localStorage.setItem('aniloop-privacy-v1',JSON.stringify(p));")
-        choice=page.evaluate("localStorage.getItem('aniloop-privacy-v1')")
+        page.evaluate("const p=JSON.parse(localStorage.getItem('gameloop-privacy-v1'));p.policyVersion='2026-11-24.2';localStorage.setItem('gameloop-privacy-v1',JSON.stringify(p));")
+        choice=page.evaluate("localStorage.getItem('gameloop-privacy-v1')")
         server.supabase=SupabaseAuth(server.community,'https://example.supabase.co','sb_publishable_test',request=fake)
         page.reload(wait_until='networkidle');expect(page.locator('.privacy-entry')).to_have_count(0)
-        expect(page.locator('main')).to_contain_text('Supabase account · Game data on this AniLoop server')
-        assert page.evaluate("localStorage.getItem('aniloop-privacy-v1')")==choice
-        assert next(c for c in context.cookies() if c['name']=='aniloop_session')['value']==cookie['value']
+        expect(page.locator('main')).to_contain_text('Supabase account · Game data on this GameLoop server')
+        assert page.evaluate("localStorage.getItem('gameloop-privacy-v1')")==choice
+        assert next(c for c in context.cookies() if c['name']=='gameloop_session')['value']==cookie['value']
 
         with page.expect_download() as download:click(page,'export-account')
         exported=json.loads(Path(download.value.path()).read_text(encoding='utf-8'));assert exported['cloud']['profile']['username']=='CloudPlayer'
@@ -81,7 +81,7 @@ with tempfile.TemporaryDirectory() as folder:
         page.locator('form[data-community-form=delete] input[name=confirm]').check()
         page.locator('form[data-community-form=delete] button[type=submit]').click()
         expect(page.locator('main')).to_contain_text('A name for your score.')
-        assert fake.deleted;assert page.evaluate("localStorage.getItem('aniloop-state-v1')")==saved
+        assert fake.deleted;assert page.evaluate("localStorage.getItem('gameloop-state-v1')")==saved
         assert friend.request.get(URL+'/api/account').json()['user']['username']=='ExistingLocal'
         assert not errors,errors
         context.close();other.close();browser.close()

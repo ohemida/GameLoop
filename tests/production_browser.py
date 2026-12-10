@@ -1,17 +1,17 @@
 """HTTPS proxy acceptance against an explicitly disposable staging installation.
 
-ANILOOP_DISPOSABLE_QA=1 is mandatory. Certificate bypass is only allowed on
-localhost with ANILOOP_LOCAL_TLS_QA=1, never on a public staging hostname.
+GAMELOOP_DISPOSABLE_QA=1 is mandatory. Certificate bypass is only allowed on
+localhost with GAMELOOP_LOCAL_TLS_QA=1, never on a public staging hostname.
 """
 import json, os, uuid
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 
-URL=os.environ.get('ANILOOP_URL','')
-assert os.environ.get('ANILOOP_DISPOSABLE_QA')=='1', 'Use a disposable staging database.'
+URL=os.environ.get('GAMELOOP_URL','')
+assert os.environ.get('GAMELOOP_DISPOSABLE_QA')=='1', 'Use a disposable staging database.'
 origin=urlsplit(URL)
 assert origin.scheme=='https' and origin.hostname, 'Use an HTTPS staging origin.'
-local_bypass=os.environ.get('ANILOOP_LOCAL_TLS_QA')=='1'
+local_bypass=os.environ.get('GAMELOOP_LOCAL_TLS_QA')=='1'
 assert not local_bypass or origin.hostname in {'localhost','127.0.0.1'}, 'Never bypass public TLS verification.'
 with sync_playwright() as pw:
     browser=pw.chromium.launch()

@@ -203,7 +203,7 @@ const anime = selected.map((g, i) => {
       difficulty: null,
     }));
   const artworks = (g.artworks || [])
-    .filter((a) => [1, 2, 4].includes(a.artwork_type))
+    .filter((a) => [2, 4].includes(a.artwork_type)) // key art without logo, concept art: plain artwork often shows the title
     .map((a) => image(a.image_id, '1080p'))
     .slice(0, 4);
   const platforms = names(

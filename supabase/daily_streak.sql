@@ -1,11 +1,11 @@
 -- Run after setup.sql and cloud_runtime.sql.
-CREATE INDEX IF NOT EXISTS aniloop_daily_scores_user_day
- ON public.aniloop_scores (user_id, quiz_day) WHERE mode='daily';
+CREATE INDEX IF NOT EXISTS gameloop_daily_scores_user_day
+ ON public.gameloop_scores (user_id, quiz_day) WHERE mode='daily';
 
-CREATE OR REPLACE FUNCTION public.aniloop_daily_streak(p_user uuid, p_day date)
+CREATE OR REPLACE FUNCTION public.gameloop_daily_streak(p_user uuid, p_day date)
 RETURNS jsonb LANGUAGE sql STABLE SET search_path='' AS $$
  WITH days AS (
-   SELECT DISTINCT quiz_day FROM public.aniloop_scores
+   SELECT DISTINCT quiz_day FROM public.gameloop_scores
    WHERE user_id=p_user AND mode='daily' AND quiz_day<=p_day
  ), islands AS (
    SELECT quiz_day, quiz_day-(row_number() OVER (ORDER BY quiz_day))::integer AS run
@@ -22,6 +22,6 @@ RETURNS jsonb LANGUAGE sql STABLE SET search_path='' AS $$
    'completedToday', COALESCE(bool_or(last_day=p_day),false)
  ) FROM runs;
 $$;
-REVOKE ALL ON FUNCTION public.aniloop_daily_streak(uuid,date) FROM PUBLIC,anon,authenticated;
-GRANT EXECUTE ON FUNCTION public.aniloop_daily_streak(uuid,date) TO service_role;
+REVOKE ALL ON FUNCTION public.gameloop_daily_streak(uuid,date) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.gameloop_daily_streak(uuid,date) TO service_role;
 

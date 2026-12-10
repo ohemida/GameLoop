@@ -44,7 +44,7 @@ export class Reminders {
     if (data.action === 'remove') {
       await this.repo.mutate(
         'DELETE',
-        '/rest/v1/aniloop_reminders?' +
+        '/rest/v1/gameloop_reminders?' +
           new URLSearchParams({
             id: 'eq.' + id,
             user_id: 'eq.' + actor,
@@ -60,7 +60,7 @@ export class Reminders {
           /^[A-Za-z0-9_-]{22}={0,2}$/.test(auth),
         'The browser subscription is invalid.',
       );
-      await this.repo.request('/rest/v1/rpc/aniloop_set_reminder', {
+      await this.repo.request('/rest/v1/rpc/gameloop_set_reminder', {
         p_user: actor,
         p_id: id,
         p_subscription: {endpoint, keys: {p256dh, auth}},
@@ -71,12 +71,12 @@ export class Reminders {
   async deliver() {
     check(this.publicKey, 'Daily reminders are unavailable.', 503);
     const day = today();
-    const rows = await this.repo.request('/rest/v1/rpc/aniloop_claim_reminders', {p_day: day});
+    const rows = await this.repo.request('/rest/v1/rpc/gameloop_claim_reminders', {p_day: day});
     let sent = 0;
     let failed = 0;
     const settle = async (row) => {
       const rowPath =
-        '/rest/v1/aniloop_reminders?' +
+        '/rest/v1/gameloop_reminders?' +
         new URLSearchParams({
           id: 'eq.' + row.id,
           user_id: 'eq.' + row.user_id,

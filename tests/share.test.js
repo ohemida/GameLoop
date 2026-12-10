@@ -24,15 +24,15 @@ test('daily share includes results, guesses, number and streak without exposing 
       ending: {scores: []},
     },
   };
-  const result = shareResult(session, {day: '2026-12-03', streak: 12, averageAnidle: 9.4});
+  const result = shareResult(session, {day: '2026-12-03', streak: 12, averageGamedle: 9.4});
   assert.match(result.copy, /Daily #3/);
   assert.match(result.copy, /Screenshots 🟩🟨⬛/);
   assert.match(result.copy, /Characters 🟩🟩⬛/);
-  assert.match(result.copy, /Anidle 🟩 1\/22 guesses/);
-  assert.match(result.copy, /Anidle 1 guesses \(avg 9\.4\)/);
+  assert.match(result.copy, /Gamedle 🟩 1\/22 guesses/);
+  assert.match(result.copy, /Gamedle 1 guesses \(avg 9\.4\)/);
   assert.match(result.copy, /46000\/100000 points/);
   assert.match(result.copy, /Daily streak 12/);
-  assert.match(result.copy, /https:\/\/ohemida\.github\.io\/AniLoop\/$/);
+  assert.match(result.copy, /https:\/\/ohemida\.github\.io\/GameLoop\/$/);
   assert.doesNotMatch(result.copy, /secret/);
 });
 
@@ -62,10 +62,10 @@ test('download image draws the equipped name, title and Galaxy stars', async () 
   try {
     const result = await renderShareImage(
       {
-        title: 'AniLoop Daily #3',
-        rows: [{name: 'Anidle', blocks: ['correct'], guesses: 1}],
+        title: 'GameLoop Daily #3',
+        rows: [{name: 'Gamedle', blocks: ['correct'], guesses: 1}],
         points: '10,000/100,000 points',
-        url: 'https://ohemida.github.io/AniLoop/',
+        url: 'https://ohemida.github.io/GameLoop/',
       },
       {frame: 'galaxy', title: 'title-legend', nameStyle: 'name-aurora'},
       'Player',

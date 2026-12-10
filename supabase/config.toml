@@ -1,2 +1,2 @@
-[functions.aniloop]
+[functions.gameloop]
 verify_jwt = false

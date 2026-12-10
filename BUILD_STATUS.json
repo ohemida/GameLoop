@@ -1,7 +1,7 @@
 {
   "artifact": "github-pages-supabase-static",
   "pythonRuntimeRequired": false,
-  "edgeFunction": "supabase/functions/aniloop",
+  "edgeFunction": "supabase/functions/gameloop",
   "databaseMigration": "supabase/cloud_runtime.sql",
   "protectedVideoHints": "not bundled; no original or unblurred video is exposed",
   "cachedLocalVideoDerivatives": 104,

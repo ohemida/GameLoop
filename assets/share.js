@@ -3,7 +3,7 @@ import {localize, t} from './i18n.js';
 import {FRAMES} from './avatar.js';
 import {titleText} from './cosmetics.js';
 
-const URL = 'https://ohemida.github.io/AniLoop/';
+const URL = 'https://ohemida.github.io/GameLoop/';
 const GLYPHS = {correct: '🟩', clue: '🟨', wrong: '⬛'};
 const BLOCKS = {correct: '#49ac77', clue: '#e8b74e', wrong: '#383541'};
 const FRAME_COLOURS = {
@@ -49,18 +49,18 @@ function numberOfDay(day) {
 
 export function shareResult(
   session,
-  {day, streak, practice = false, number = (value) => String(value), averageAnidle = null} = {},
+  {day, streak, practice = false, number = (value) => String(value), averageGamedle = null} = {},
 ) {
   const dailyNumber = numberOfDay(day);
   const title =
     session.mode === 'daily'
       ? dailyNumber && !practice
         ? t('share.daily', {day: number(dailyNumber)})
-        : 'AniLoop · ' + t(practice ? 'daily.practice' : 'daily')
+        : 'GameLoop · ' + t(practice ? 'daily.practice' : 'daily')
       : session.mode === 'archive'
         ? t('share.archive', {day: day || number(session.number)})
         : session.mode === 'loop'
-          ? 'AniLoop · ' + t('loop') + ' #' + number(session.number)
+          ? 'GameLoop · ' + t('loop') + ' #' + number(session.number)
           : t('share.infinity', {round: number(session.number)});
   const categories =
     session.mode === 'loop' ? LOOP_CATEGORIES.filter(({id}) => id === session.category) : sessionCategories(session);
@@ -86,8 +86,8 @@ export function shareResult(
     notes.push(t('share.streak', {count: number(streak)}));
   const anidle = rows.find((row) => row.guesses !== null);
   const comparison =
-    anidle && Number.isFinite(averageAnidle)
-      ? [t('daily.stats.share', {guesses: number(anidle.guesses), average: number(averageAnidle)})]
+    anidle && Number.isFinite(averageGamedle)
+      ? [t('daily.stats.share', {guesses: number(anidle.guesses), average: number(averageGamedle)})]
       : [];
   const text = [
     title,
@@ -142,7 +142,7 @@ function drawAvatar(ctx, {username, frame}) {
   ctx.textAlign = 'left';
 }
 
-export async function renderShareImage(result, look = {}, username = 'AniLoop guest') {
+export async function renderShareImage(result, look = {}, username = 'GameLoop guest') {
   const canvas = document.createElement('canvas');
   canvas.width = 950;
   canvas.height = 710;

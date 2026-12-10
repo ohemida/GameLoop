@@ -20,13 +20,13 @@ class FakeSupabase:
         if path=='/auth/v1/user':
             if self.deleted:raise APIError('Deleted user',401)
             return remote
-        if path.startswith('/rest/v1/aniloop_profiles?'):return [self.profile] if self.profile else []
-        if path=='/rest/v1/rpc/aniloop_create_profile':
+        if path.startswith('/rest/v1/gameloop_profiles?'):return [self.profile] if self.profile else []
+        if path=='/rest/v1/rpc/gameloop_create_profile':
             self.profile={'id':SUBJECT,'username':payload['p_username'],'created_at':'2026-11-24'};return {}
-        if path=='/rest/v1/rpc/aniloop_export_own_account':
+        if path=='/rest/v1/rpc/gameloop_export_own_account':
             if self.missing_actions:raise APIError('Install account_actions.sql',503)
             return {'account':{'id':SUBJECT,'email':remote['email']},'profile':self.profile,'scores':[]}
-        if path=='/rest/v1/rpc/aniloop_delete_own_account':
+        if path=='/rest/v1/rpc/gameloop_delete_own_account':
             if self.missing_actions:raise APIError('Install account_actions.sql',503)
             self.deleted=True;return {}
         if path.startswith('/auth/v1/logout'):return {}

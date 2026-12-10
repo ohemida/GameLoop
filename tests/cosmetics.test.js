@@ -36,7 +36,7 @@ test('all avatar surfaces use the same validated frame and image shape', () => {
   for (const {id} of FRAMES) {
     for (const variant of ['avatar', 'player-avatar', 'profile-avatar appearance-avatar', 'admin-review-avatar']) {
       const markup = avatarMarkup('Kit', image, esc, id, {variant});
-      assert.ok(markup.includes(`aniloop-avatar ${variant} frame-${id}`));
+      assert.ok(markup.includes(`gameloop-avatar ${variant} frame-${id}`));
       assert.ok(markup.includes('class="avatar-image'));
     }
   }

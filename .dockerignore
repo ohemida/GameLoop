@@ -15,7 +15,7 @@ __pycache__
 .release
 
 build/
-.aniloop-build-*/
+.gameloop-build-*/
 
 *.session-key
 

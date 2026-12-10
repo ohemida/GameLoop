@@ -78,7 +78,7 @@ test('a finished question waits for "next" and blocks further answers', async ()
     }),
   };
   const challenges = new Challenges(repo, pack, () => 1000);
-  let run = (await challenges.play('owner', {action: 'start', mode: 'shonen'})).run;
+  let run = (await challenges.play('owner', {action: 'start', mode: 'open-world'})).run;
   run = (await challenges.play('owner', {action: 'giveup', seed: run.seed, step: 0, attempt: run.game.attempt})).run;
   assert.equal(run.step, 0);
   assert.equal(run.review, true);
