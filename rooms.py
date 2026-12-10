@@ -205,7 +205,7 @@ class Rooms:
                 if not isinstance(entry,dict):raise APIError('Invalid character answer.')
                 anime=service.anime[anime_id];character=next(c for c in anime['characters'] if c['id']==ref)
                 name=str(entry.get('characterValue',''))[:200];title=str(entry.get('animeValue',''))[:300]
-                name_ok=service.match(name,[character['name'],*character.get('aliases',[])]);anime_ok=service.title_match(title,anime)
+                name_ok=service.match(name,[character['name'],*character.get('aliases',[])]);anime_ok=service.character_title_match(title,anime,character)
                 score+=(2000 if name_ok else 0)+(500 if anime_ok else 0)
                 outcomes.append({'character':name_ok,'anime':anime_ok,'characterValue':name,'animeValue':title})
             answer['entries']=outcomes

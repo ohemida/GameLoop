@@ -261,7 +261,9 @@ class Community:
         needle=self.normalize(value);return bool(needle) and any(needle==self.normalize(v) for v in options)
     def title_match(self,value,anime):
         names = [anime.get(key) for key in ('title','englishTitle','alternativeTitle','japaneseTitle','romajiTitle')]
-        return self.match(value,[name for name in names if name] + anime.get('aliases',[]))
+        return self.match(value,[name for name in names if name] + anime.get('aliases',[]) + anime.get('seriesTitles',[]))
+    def character_title_match(self,value,anime,character):
+        return self.match(value,character['works']) if character.get('works') else self.title_match(value,anime)
     @staticmethod
     def same_series(a,b):
         # Seasons of one show share a 'series' key in the pool; in Gamedle any of them counts (core.js sameSeries).
@@ -297,7 +299,7 @@ class Community:
                         for anime_id,ref,entry in zip(questions,refs,entries):
                             anime=self.anime[anime_id];character=next(c for c in anime['characters'] if c['id']==ref)
                             total+=2000 if self.match(entry.get('characterValue'),[character['name'],*character.get('aliases',[])]) else 0
-                            total+=500 if self.title_match(entry.get('animeValue'),anime) else 0
+                            total+=500 if self.character_title_match(entry.get('animeValue'),anime,character) else 0
                     else:
                         anime=self.anime[game['questions'][i]]
                         if category in {'opening','ending'} and not anime.get(category):raise ValueError()

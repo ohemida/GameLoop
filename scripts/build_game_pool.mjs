@@ -181,6 +181,16 @@ for (const c of characters) {
   byGame.get(home).push(c);
 }
 
+// Series: games of the same IGDB franchise (every Sonic, every Mario) or, without one, the same collection.
+// Any title of the series counts as a correct answer, and Gamedle treats them as the same target.
+const seriesKey = (g) => (g.franchises?.[0] ? 'fr-' + g.franchises[0].id : g.collections?.[0] ? 'col-' + g.collections[0].id : null);
+const seriesMembers = new Map();
+for (const g of selected) {
+  const key = seriesKey(g);
+  if (key) seriesMembers.set(key, [...(seriesMembers.get(key) || []), g]);
+}
+const titleOf = new Map(selected.map((g) => [g.id, g.name]));
+
 const anime = selected.map((g, i) => {
   const level = tercile(i, selected.length);
   const title = g.name;
@@ -201,6 +211,8 @@ const anime = selected.map((g, i) => {
       aliases: [...new Set([c.name, ...(c.akas || [])])],
       image: image(c.mug_shot.image_id, '720p'),
       difficulty: null,
+      // Every pool game the character appears in counts for its game answer, and only those.
+      works: [...new Set((c.games || []).filter((id) => titleOf.has(id)).map((id) => titleOf.get(id)))],
     }));
   const artworks = (g.artworks || [])
     .filter((a) => [2, 4].includes(a.artwork_type)) // key art without logo, concept art: plain artwork often shows the title
@@ -231,6 +243,11 @@ const anime = selected.map((g, i) => {
     popularCharacter: cast[0]?.name || maskTitle(title),
     clueSource: g.url || 'https://www.igdb.com/',
   };
+  const members = seriesMembers.get(seriesKey(g)) || [];
+  if (members.length > 1) {
+    entry.series = seriesKey(g);
+    entry.seriesTitles = members.filter((m) => m.id !== g.id).map((m) => m.name);
+  }
   if (artworks.length) entry.opening = {images: artworks, difficulty: level};
   entry.ending = {image: image(g.cover.image_id, '720p'), difficulty: level};
   if (cast[0]) {
@@ -258,5 +275,5 @@ const pool = {
 await writeFile(path.join(root, 'data/pool.json'), JSON.stringify(pool));
 const count = (fn) => anime.filter(fn).length;
 console.log(
-  `pool.json: ${anime.length} games · ${count((a) => a.characters.length)} with characters (${anime.reduce((s, a) => s + a.characters.length, 0)} total) · ${count((a) => a.opening)} with artwork · ${count((a) => a.genres.length && a.score && a.popularCharacter)} Gamedle-ready`,
+  `pool.json: ${anime.length} games · ${new Set(anime.map((a) => a.series).filter(Boolean)).size} series · ${count((a) => a.characters.length)} with characters (${anime.reduce((s, a) => s + a.characters.length, 0)} total) · ${count((a) => a.opening)} with artwork · ${count((a) => a.genres.length && a.score && a.popularCharacter)} Gamedle-ready`,
 );

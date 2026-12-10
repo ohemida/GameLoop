@@ -42,6 +42,7 @@ import {
   roundScore,
   matches,
   animeTitles,
+  answerTitles,
   canonicalAnimeId,
   compareAnime,
   skipGamedle,
@@ -96,7 +97,7 @@ const esc = (v) =>
     (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c],
   );
 const titleMarkup = (a) =>
-  `<span class="anime-title">${esc(a.englishTitle || a.alternativeTitle || a.title)}${(a.japaneseTitle || a.title) !== (a.englishTitle || a.alternativeTitle || a.title) ? `<small class="anime-japanese-title">${esc(a.japaneseTitle || a.title)}</small>` : ''}</span>`;
+  `<span class="anime-title">${esc(a.englishTitle || a.alternativeTitle || a.title)}</span>`;
 const CATEGORY_ICONS = {
   zoom: '<circle cx="10" cy="10" r="6"/><path d="m15 15 5 5M8 10h4m-2-2v4"/>',
   screenshot:
@@ -1163,7 +1164,7 @@ function questionCharacter(g, index, roundIndex = g.index) {
   const a = anime(g.questions[roundIndex][index]),
     ref = g.characterRefs?.[roundIndex]?.[index],
     c = a.characters?.find((c) => c.id === ref);
-  return c ? {...a, character: c.name, characterAliases: c.aliases, characterImage: c.image} : a;
+  return c ? {...a, character: c.name, characterAliases: c.aliases, characterImage: c.image, characterWorks: c.works} : a;
 }
 function categorySummary(g) {
   const total = g.scores.reduce((a, b) => a + b, 0);
@@ -1172,7 +1173,7 @@ function categorySummary(g) {
       const a = selected === 'character' ? null : anime(q),
         m = a?.[selected],
         level = g.levels?.[r] || 'Mix';
-      return `<article class="round-result"><div class="round-result-top"><h3>Question ${r + 1} <span class="difficulty ${level.toLowerCase()}">${localize(level)}</span></h3><strong>${fmt(g.scores[r])} points</strong></div>${
+      return `<article class="round-result"><div class="round-result-top"><h3>Question ${r + 1}</h3><strong>${fmt(g.scores[r])} points</strong></div>${
         selected === 'character'
           ? `<div class="result-characters">${q
               .map((_, i) => {
@@ -1629,7 +1630,7 @@ function dashboard() {
 function mediaNotice() {
   const entries = isMyList() ? myList.entries : pack.anime;
   const counts = catalogIndex(entries).counts;
-  return `<aside class="notice"><span>◉</span><span><strong>${entries.length} games in the pool</strong> · ${counts.screenshot.reduce((a, b) => a + b, 0)} screenshot sets · ${counts.character.reduce((a, b) => a + b, 0)} characters · ${counts.opening.reduce((a, b) => a + b, 0) + counts.ending.reduce((a, b) => a + b, 0)} artwork and cover questions. Easy, Medium, and Hard are reshuffled every round. ${button('library', 'Explore the pool', '')}</span></aside>`;
+  return `<aside class="notice"><span>◉</span><span><strong>${entries.length} games in the pool</strong> · ${counts.screenshot.reduce((a, b) => a + b, 0)} screenshot sets · ${counts.character.reduce((a, b) => a + b, 0)} characters · ${counts.opening.reduce((a, b) => a + b, 0) + counts.ending.reduce((a, b) => a + b, 0)} artwork and cover questions. Questions are reshuffled every round. ${button('library', 'Explore the pool', '')}</span></aside>`;
 }
 function field(name, label, list = 'anime', value = '') {
   return `<div class="field"><label for="${name}">${localize(label)}</label><input id="${name}" name="${name}" value="${esc(value)}" data-suggest="${list}" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${name}-suggestions" autocomplete="off" placeholder="${t(list === 'character' ? 'game.name.placeholder' : 'game.title.placeholder')}"><div class="suggestions" id="${name}-suggestions" role="listbox" hidden></div></div>`;
@@ -1656,7 +1657,7 @@ function gameView() {
   else if (freshFinish !== key) freshFinish = null;
   lastGame = {key, done: g.done};
   const overview = g.done && freshFinish !== key;
-  return `${modeToolbar()}<div class="game-heading" data-category="${c.id}"><div><span class="mode-label">${catIcon(c.id)} ${localize(c.name)}</span><h1>${overview ? t('game.result') : localize(c.verb)}</h1><p class="subtle round-meta">${c.id === 'anidle' ? `Guess ${g.attempt} / 22` : `${t('game.question', {current: g.index + 1, total: 3})}`} <span class="difficulty ${level.toLowerCase()}">${localize(level)}</span>${state.mode === 'infinity' ? `<span class="infinity-streak" aria-live="polite">${t(currentUser && !remoteInfinity() ? 'practice.streak' : 'infinity.streak')} <strong>${fmt(infinityCurrent())}</strong></span>` : ''}</p></div><div class="game-heading-actions">${isLoop() && !g.done ? button('loop-restart', '↻ New loop', 'btn ghost small', 'title="Throw this round away and start a new one. It will not count in your stats."') : ''}${state.mode === 'infinity' && !social.active && !canAdvance(session()) && hasProgress(session()) ? button('infinity-restart', '↻ Fresh round', 'btn ghost small', 'title="Throw this round away and start a new one. It will not count in your stats."') : ''}${button('help', '?', 'btn ghost small', 'aria-label="Show rules"')}</div></div><div class="game-layout"><section class="game-panel" data-category="${c.id}" aria-label="${esc(localize(c.name))}">${overview ? categorySummary(g) : `${selected === 'screenshot' ? screenshotView(g) : selected === ZOOM.id ? zoomView(g) : selected === 'character' ? characterView(g) : selected === 'anidle' ? anidleView(g) : musicView(g)}${g.scores.length > g.index ? resultView(g) : ''}`}</section></div>`;
+  return `${modeToolbar()}<div class="game-heading" data-category="${c.id}"><div><span class="mode-label">${catIcon(c.id)} ${localize(c.name)}</span><h1>${overview ? t('game.result') : localize(c.verb)}</h1><p class="subtle round-meta">${c.id === 'anidle' ? `Guess ${g.attempt} / 22` : `${t('game.question', {current: g.index + 1, total: 3})}`}${state.mode === 'infinity' ? `<span class="infinity-streak" aria-live="polite">${t(currentUser && !remoteInfinity() ? 'practice.streak' : 'infinity.streak')} <strong>${fmt(infinityCurrent())}</strong></span>` : ''}</p></div><div class="game-heading-actions">${isLoop() && !g.done ? button('loop-restart', '↻ New loop', 'btn ghost small', 'title="Throw this round away and start a new one. It will not count in your stats."') : ''}${state.mode === 'infinity' && !social.active && !canAdvance(session()) && hasProgress(session()) ? button('infinity-restart', '↻ Fresh round', 'btn ghost small', 'title="Throw this round away and start a new one. It will not count in your stats."') : ''}${button('help', '?', 'btn ghost small', 'aria-label="Show rules"')}</div></div><div class="game-layout"><section class="game-panel" data-category="${c.id}" aria-label="${esc(localize(c.name))}">${overview ? categorySummary(g) : `${selected === 'screenshot' ? screenshotView(g) : selected === ZOOM.id ? zoomView(g) : selected === 'character' ? characterView(g) : selected === 'anidle' ? anidleView(g) : musicView(g)}${g.scores.length > g.index ? resultView(g) : ''}`}</section></div>`;
 }
 const LOCK_ICON =
   '<svg class="hint-lock" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M5 7V5a3 3 0 0 1 6 0v2h.5A1.5 1.5 0 0 1 13 8.5v5a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 3 13.5v-5A1.5 1.5 0 0 1 4.5 7H5Zm1.5 0h3V5a1.5 1.5 0 0 0-3 0v2Z"/></svg>';
@@ -1732,7 +1733,7 @@ function screenshotView(g) {
     })
     .join(
       '',
-    )}</div>${g.hints.includes(3) ? `<p class="hint-text hint-title">Main title: ${esc(maskTitle(a.englishTitle || a.alternativeTitle || a.title))}<br>Japanese title: ${esc(maskTitle(a.japaneseTitle || a.title))}</p>` : ''}${!submitted ? `<form class="answer-form" data-form="anime"><div class="form-line">${field('answer', 'Which game is this?')}<button class="btn" type="submit">${t('game.answer.check')}</button></div><div class="form-actions"><span class="subtle">${fmt(roundScore('screenshot', {correct: true, hints: g.hints.length}))} points available</span>${button('giveup', 'Give up', 'btn ghost small')}</div></form>` : ''}`;
+    )}</div>${g.hints.includes(3) ? `<p class="hint-text hint-title">Title: ${esc(maskTitle(a.englishTitle || a.alternativeTitle || a.title))}</p>` : ''}${!submitted ? `<form class="answer-form" data-form="anime"><div class="form-line">${field('answer', 'Which game is this?')}<button class="btn" type="submit">${t('game.answer.check')}</button></div><div class="form-actions"><span class="subtle">${fmt(roundScore('screenshot', {correct: true, hints: g.hints.length}))} points available</span>${button('giveup', 'Give up', 'btn ghost small')}</div></form>` : ''}`;
 }
 function characterView(g) {
   const submitted = g.scores.length > g.index,
@@ -2210,7 +2211,7 @@ function confirmDialog(title, body, action, label) {
   dialog.showModal();
 }
 function help() {
-  dialog.innerHTML = `<div class="dialog-head"><h2 id="dialog-title">${t('help.title')}</h2>${button('close-dialog', '×', '', 'aria-label="Close dialog"')}</div><div class="help-copy"><p>${t('anidle.help.related')}</p><p>${t('zoom.help')}</p><p>${t('infinity.help.round')}</p><h3>Category loop</h3><p>Want only screenshots, or only openings? Switch to <strong>⟳ Category loop</strong> and pick a category. Every loop round has three questions (one game for Gamedle); finish it and start the next round with one click. Each category keeps its own round counter, best score and average, separate from Infinity and the daily quiz.</p><h3>${t('infinity.help.scoring')}</h3><ul><li><strong>Screenshots:</strong> Three questions worth 10,000 points each. Every additional clue costs 2,500 points. Each question has three real scenes, selected randomly.</li><li><strong>Characters:</strong> Three questions with four characters each. Earn 2,000 points for each name and 500 for their game. Partial answers count.</li><li><strong>Openings & Endings:</strong> Three questions per category, worth 5,000 points each. Hear the complete opening or ending. Unlock a blurred video clue for 2,500 points. Opening video is locked to 35–65% of the clip by default. Ending video is complete, allows free seeking, and includes a blurred cover.</li><li><strong>Gamedle:</strong> Earn 10,000 points on guesses 1–3, then lose 500 per guess, including skips. You have 22 guesses, with 500 points available on the last. Cover clue at guess 13, synopsis at 18, most popular character at 22. The summary combines evidence from previous guesses.</li></ul><p>In Gamedle, green means a match and amber a secondary tag. Arrows show whether the target year or rating is higher or lower. Ratings are saved catalog values; each guess shows its source. Missing values appear as —.</p><h3>Easy, Medium, Hard</h3><p>Each category except Gamedle includes one Easy, Medium, and Hard question. Games, characters, and scenes are randomly drawn from matching pools. Previous-round titles are avoided where possible. Gamedle draws from games with complete comparison data.</p><h3>Daily quiz & saves</h3><p>${cloudMode ? 'The daily quiz is the same for everyone, resets at midnight UTC and needs an account: you get one attempt, and the server checks every answer. Infinity and Category loops need no account and are saved in your browser; signed-in players also get a cloud copy.' : 'The Daily resets at midnight UTC. Sign in for one server-checked attempt a day, a leaderboard score and a Daily streak. Guests can play Daily practice, Infinity and Category loops on this device.'}</p></div>`;
+  dialog.innerHTML = `<div class="dialog-head"><h2 id="dialog-title">${t('help.title')}</h2>${button('close-dialog', '×', '', 'aria-label="Close dialog"')}</div><div class="help-copy"><p>${t('anidle.help.related')}</p><p>${t('zoom.help')}</p><p>${t('infinity.help.round')}</p><h3>Category loop</h3><p>Want only screenshots, or only openings? Switch to <strong>⟳ Category loop</strong> and pick a category. Every loop round has three questions (one game for Gamedle); finish it and start the next round with one click. Each category keeps its own round counter, best score and average, separate from Infinity and the daily quiz.</p><h3>${t('infinity.help.scoring')}</h3><ul><li><strong>Screenshots:</strong> Three questions worth 10,000 points each. Every additional clue costs 2,500 points. Each question has three real scenes, selected randomly.</li><li><strong>Characters:</strong> Three questions with four characters each. Earn 2,000 points for each name and 500 for their game. Partial answers count.</li><li><strong>Openings & Endings:</strong> Three questions per category, worth 5,000 points each. Hear the complete opening or ending. Unlock a blurred video clue for 2,500 points. Opening video is locked to 35–65% of the clip by default. Ending video is complete, allows free seeking, and includes a blurred cover.</li><li><strong>Gamedle:</strong> Earn 10,000 points on guesses 1–3, then lose 500 per guess, including skips. You have 22 guesses, with 500 points available on the last. Cover clue at guess 13, synopsis at 18, most popular character at 22. The summary combines evidence from previous guesses.</li></ul><p>In Gamedle, green means a match and amber a secondary tag. Arrows show whether the target year or rating is higher or lower. Ratings are saved catalog values; each guess shows its source. Missing values appear as —.</p><h3>Daily quiz & saves</h3><p>${cloudMode ? 'The daily quiz is the same for everyone, resets at midnight UTC and needs an account: you get one attempt, and the server checks every answer. Infinity and Category loops need no account and are saved in your browser; signed-in players also get a cloud copy.' : 'The Daily resets at midnight UTC. Sign in for one server-checked attempt a day, a leaderboard score and a Daily streak. Guests can play Daily practice, Infinity and Category loops on this device.'}</p></div>`;
   dialog.showModal();
 }
 function resolveTitle(value) {
@@ -2913,7 +2914,7 @@ async function submit(form) {
       return;
     }
     const target = anime(g.questions[g.index]);
-    const correct = matches(value, animeTitles(target));
+    const correct = matches(value, answerTitles(target));
     finish(roundScore(selected, {correct, hints: g.hints.length}), {value: guess.title, correct});
     return;
   }
@@ -2937,7 +2938,7 @@ async function submit(form) {
       if (av && !resolveTitle(av)) invalid = true;
       return {
         character: matches(cv, [a.character, ...(a.characterAliases || [])]),
-        anime: matches(av, animeTitles(a)),
+        anime: matches(av, a.characterWorks || animeTitles(a)),
         characterValue: cv,
         animeValue: av,
       };

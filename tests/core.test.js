@@ -257,3 +257,17 @@ test('Invalid opening windows are rejected on import', () => {
   a.opening.videoWindow = {startSeconds: 80, endSeconds: 20};
   assert.throws(() => validatePack(p), /video window/);
 });
+
+test('any title of a series is a correct answer, but a character only counts for titles it appears in', async () => {
+  const {answerTitles, characterTitles, matches} = await import('../core.js');
+  const first = {id: 'a', title: 'Mulan', aliases: ['Mulan'], series: 's', seriesTitles: ['Mulan II']};
+  const second = {id: 'b', title: 'Mulan II', aliases: ['Mulan II'], series: 's', seriesTitles: ['Mulan']};
+  assert.ok(matches('Mulan II', answerTitles(first)));
+  assert.ok(matches('mulan', answerTitles(second)));
+  const both = {name: 'Mushu', works: ['Mulan', 'Mulan II']};
+  const sequelOnly = {name: 'Mei', works: ['Mulan II']};
+  assert.ok(matches('Mulan II', characterTitles(first, both)));
+  assert.ok(!matches('Mulan', characterTitles(second, sequelOnly)));
+  assert.ok(matches('Mulan II', characterTitles(second, sequelOnly)));
+  assert.ok(matches('Mulan', characterTitles(first, {name: 'Old save'})), 'characters without works use the entry titles');
+});

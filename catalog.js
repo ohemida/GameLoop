@@ -34,7 +34,7 @@ export function catalogIndex(source) {
               {
                 title: a.englishTitle || a.alternativeTitle || a.title,
                 aliases: animeTitles(a),
-                subtitle: a.japaneseTitle || a.title,
+                subtitle: '',
                 cover: a.cover || null,
               },
             ],

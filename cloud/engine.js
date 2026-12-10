@@ -11,6 +11,8 @@ import {
   animeTitles,
   animeIndex,
   sessionCategories,
+  answerTitles,
+  characterTitles,
 } from '../core.js';
 export class GameError extends Error {
   constructor(message, status = 400) {
@@ -31,7 +33,7 @@ export const normalize = (v) =>
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]/gu, '');
 export const matches = (value, options) => !!normalize(value) && options.some((v) => normalize(v) === normalize(value));
-export const titleMatches = (value, a) => matches(value, animeTitles(a));
+export const titleMatches = (value, a) => matches(value, answerTitles(a));
 // Cosmetic catalogue (ids and prices are authoritative here; the client mirrors
 // names in assets/appearance.js and assets/cosmetics.js). Cosmetics never affect scoring.
 const item =
@@ -136,7 +138,7 @@ export function recalculate(run, pack) {
             check(c && e, 'Invalid character reference.');
             sum +=
               (matches(e.characterValue, [c.name, ...(c.aliases || [])]) ? 2000 : 0) +
-              (titleMatches(e.animeValue, a) ? 500 : 0);
+              (matches(e.animeValue, characterTitles(a, c)) ? 500 : 0);
           }
         } else {
           const a = catalog.get(g.questions[i]);
@@ -292,7 +294,7 @@ export function answerRoom(g, category, index, data, pack, giveup) {
       const name = String(e.characterValue || '').slice(0, 200),
         title = String(e.animeValue || '').slice(0, 300),
         character = matches(name, [c.name, ...(c.aliases || [])]),
-        anime = titleMatches(title, a);
+        anime = matches(title, characterTitles(a, c));
       score += (character ? 2000 : 0) + (anime ? 500 : 0);
       answer.entries.push({character, anime, characterValue: name, animeValue: title});
     }

@@ -2,7 +2,7 @@
 // through the free, open-source wsrv.nl image CDN as resized WebP (~25 KB, edge
 // cached). Every proxied <img> carries data-original, and the app's image error
 // handler falls back to the original URL if the CDN is unavailable.
-const PROXY_HOSTS = /^https:\/\/(s4\.anilist\.co|image\.tmdb\.org)\//;
+const PROXY_HOSTS = /^https:\/\/(s4\.anilist\.co|image\.tmdb\.org|images\.igdb\.com)\//;
 const warmed = new Set();
 
 export function fastImage(url, width = 960) {

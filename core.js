@@ -87,6 +87,14 @@ export function animeTitles(entry) {
     ...(entry.aliases || []),
   ].filter(Boolean);
 }
+/** Titles accepted as a correct answer: the entry's own titles plus every title of its series. */
+export function answerTitles(entry) {
+  return [...animeTitles(entry), ...(entry.seriesTitles || [])];
+}
+/** Titles accepted for a character's game/cartoon: only the titles it appears in. */
+export function characterTitles(entry, character) {
+  return character?.works?.length ? character.works : animeTitles(entry);
+}
 const animeIndexes = new WeakMap();
 export const canonicalAnimeId = (pack, id) => (Object.hasOwn(pack?.redirects || {}, id) ? pack.redirects[id] : id);
 
