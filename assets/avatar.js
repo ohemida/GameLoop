@@ -12,6 +12,12 @@ export const FRAMES = [
   {id: 'aurora', name: 'Shader glow', description: 'Colours that cycle like a fancy shader.', price: 5500},
   {id: 'holo', name: 'Rare foil', description: 'The shine of a collector’s edition.', price: 7500},
   {id: 'galaxy', name: 'Warp zone', description: 'A deep-space ring with orbiting stars.', price: 10000},
+  {id: 'gl-pipe', name: 'Warp pipe', description: 'A green pipe rim. Where does it lead?', price: 1800},
+  {id: 'gl-ring', name: 'Ring rush', description: 'A spinning gold ring for speed collectors.', price: 2400},
+  {id: 'gl-ball', name: 'Capture ball', description: 'Red on top, white below, a button on the side.', price: 3200},
+  {id: 'gl-chomp', name: 'Dot muncher', description: 'A hungry yellow ring chasing three dots.', price: 2000},
+  {id: 'gl-blocky', name: 'Blocky green', description: 'Pixel grass, block by block.', price: 1500},
+  {id: 'gl-triangles', name: 'Golden triangles', description: 'Three golden triangles above your alias.', price: 5000},
 ];
 
 const frames = new Set(FRAMES.map(({id}) => id));

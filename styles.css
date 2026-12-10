@@ -11610,3 +11610,198 @@ dialog.scene-dialog .dialog-head {
 .celebration.effect-sakura span {
   text-shadow: 0 0 4px #b8860b;
 }
+
+/* Iconic nods: shapes and colours that recall famous games, without names or logos. */
+.frame-gl-pipe {
+  position: relative;
+  box-shadow: 0 0 0 calc(6.5 * var(--frame-unit)) #0b3d0b;
+}
+.frame-gl-pipe::before {
+  content: '';
+  position: absolute;
+  inset: calc(-5 * var(--frame-unit));
+  border-radius: 50%;
+  padding: calc(5 * var(--frame-unit));
+  background: linear-gradient(90deg, #1f7a1f, #6fe36f 32%, #2fa52f 58%, #145c14);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.frame-gl-ring {
+  position: relative;
+  box-shadow: 0 0 calc(10 * var(--frame-unit)) rgba(255, 210, 60, 0.45);
+}
+.frame-gl-ring::before {
+  content: '';
+  position: absolute;
+  inset: calc(-5 * var(--frame-unit));
+  border-radius: 50%;
+  padding: calc(5 * var(--frame-unit));
+  background: conic-gradient(#fff3b0, #e0a800, #ffe066, #b88600, #fff3b0);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: iconic-spin 4s linear infinite;
+}
+.frame-gl-ring::after {
+  content: '◯';
+  position: absolute;
+  line-height: 1;
+  pointer-events: none;
+  right: -16%; top: -14%; color: #ffd23f; font-size: 0.8em; text-shadow: 0 0 5px #ffb300;
+}
+.frame-gl-ball {
+  position: relative;
+}
+.frame-gl-ball::before {
+  content: '';
+  position: absolute;
+  inset: calc(-6 * var(--frame-unit));
+  border-radius: 50%;
+  padding: calc(6 * var(--frame-unit));
+  background: linear-gradient(180deg, #e3350d 0 44%, #111 44% 56%, #f5f5f5 56%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.frame-gl-ball::after {
+  content: '';
+  position: absolute;
+  line-height: 1;
+  pointer-events: none;
+  right: -20%; top: 38%; width: 26%; height: 26%; border-radius: 50%; background: #f5f5f5; border: 2px solid #111;
+}
+.frame-gl-chomp {
+  position: relative;
+}
+.frame-gl-chomp::before {
+  content: '';
+  position: absolute;
+  inset: calc(-6 * var(--frame-unit));
+  border-radius: 50%;
+  padding: calc(6 * var(--frame-unit));
+  background: conic-gradient(from 120deg, #ffd800 0 300deg, transparent 0);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.frame-gl-chomp::after {
+  content: '• • •';
+  position: absolute;
+  line-height: 1;
+  pointer-events: none;
+  right: -62%; top: 36%; color: #ffd800; font-size: 0.55em; letter-spacing: 0.08em;
+}
+.frame-gl-blocky {
+  position: relative;
+}
+.frame-gl-blocky::before {
+  content: '';
+  position: absolute;
+  inset: calc(-5 * var(--frame-unit));
+  border-radius: 50%;
+  padding: calc(5 * var(--frame-unit));
+  background: conic-gradient(#5bbf3a 25%, #3f8f2a 0 50%, #79d957 0 75%, #2f6e1f 0) 0 0 / 7px 7px;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.frame-gl-triangles {
+  position: relative;
+  box-shadow: 0 0 calc(12 * var(--frame-unit)) rgba(232, 193, 74, 0.45);
+}
+.frame-gl-triangles::before {
+  content: '';
+  position: absolute;
+  inset: calc(-4 * var(--frame-unit));
+  border-radius: 50%;
+  padding: calc(4 * var(--frame-unit));
+  background: linear-gradient(135deg, #fff1a6, #e8c14a 45%, #a67c00);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.frame-gl-triangles::after {
+  content: '▲';
+  position: absolute;
+  line-height: 1;
+  pointer-events: none;
+  left: 50%; top: -62%; transform: translateX(-50%); color: #e8c14a; font-size: 0.42em; text-shadow: -0.5em 0.86em 0 #e8c14a, 0.5em 0.86em 0 #e8c14a;
+}
+.gl-name-pipe {
+  color: #5fe35f;
+}
+.gl-name-ring {
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  background-image: linear-gradient(90deg, #fff3b0, #ffd23f, #e0a800, #fff3b0);
+}
+.gl-banner-warp {
+  --banner:
+    linear-gradient(90deg, transparent 72%, #1f7a1f 72% 73.5%, #6fe36f 73.5% 79%, #2fa52f 79% 81%, transparent 81%) bottom / 100% 48% no-repeat,
+    repeating-linear-gradient(90deg, #c8641e 0 20px, #7a3d0f 20px 22px) bottom / 100% 16% no-repeat,
+    radial-gradient(ellipse 14% 12% at 24% 30%, #fff 60%, transparent 63%),
+    radial-gradient(ellipse 10% 9% at 33% 26%, #fff 60%, transparent 63%),
+    linear-gradient(180deg, #5c94fc, #9cc3ff);
+}
+.gl-banner-maze {
+  --banner:
+    repeating-linear-gradient(90deg, transparent 0 34px, #2121de 34px 37px),
+    repeating-linear-gradient(0deg, transparent 0 26px, #2121de 26px 29px),
+    radial-gradient(circle, #ffb8ae 0 1.6px, transparent 2.2px) 8px 6px / 17px 13px,
+    #000;
+}
+.gl-banner-blocks {
+  --banner:
+    repeating-linear-gradient(90deg, #0003 0 1px, transparent 1px 18px) bottom / 100% 26% no-repeat,
+    repeating-linear-gradient(90deg, #00d8e8 0 36px, #f0a000 36px 72px, #a000f0 72px 108px, #f0e000 108px 144px, #00d000 144px 180px, #e82020 180px 216px) bottom / 100% 26% no-repeat,
+    linear-gradient(180deg, #0a0a2a, #16164a);
+}
+
+@keyframes iconic-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [class*='frame-gl-']::before,
+  [class*='frame-tl-']::before,
+  [class*='frame-al-']::before {
+    animation: none !important;
+  }
+}
+.celebration.gl-effect-rings span {
+  top: 42vh;
+  left: 50vw;
+  animation-name: celebrate-burst;
+  animation-duration: 1.4s;
+}
+.celebration.gl-effect-1up span {
+  font-family: Poppins, Arial, sans-serif;
+  font-weight: 800;
+  -webkit-text-stroke: 1px #111;
+}
+/* Layered banners need their own sizes; .has-banner otherwise stretches every layer to cover. */
+.has-banner.gl-banner-warp {
+  background-size: auto, 100% 48%, 100% 16%, auto, auto, auto !important;
+  background-position: 0 0, bottom, bottom, 0 0, 0 0, 0 0 !important;
+  background-repeat: no-repeat !important;
+}
+.has-banner.gl-banner-maze {
+  background-size: auto, auto, auto, 17px 13px, auto !important;
+  background-position: 0 0, 0 0, 0 0, 8px 6px, 0 0 !important;
+  background-repeat: no-repeat, repeat, repeat, repeat, no-repeat !important;
+}
+.has-banner.gl-banner-blocks {
+  background-size: auto, 100% 26%, 100% 26%, auto !important;
+  background-position: 0 0, bottom, bottom, 0 0 !important;
+  background-repeat: no-repeat !important;
+}
+.frame-gl-triangles::after {
+  left: auto;
+  right: -10%;
+  top: -30%;
+  transform: none;
+  font-size: 0.34em;
+}

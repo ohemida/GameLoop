@@ -54,6 +54,12 @@ export const COSMETICS = [
     ['aurora', 'Shader glow', 5500],
     ['holo', 'Rare foil', 7500],
     ['galaxy', 'Warp zone', 10000],
+    ['gl-pipe', 'Warp pipe', 1800],
+    ['gl-ring', 'Ring rush', 2400],
+    ['gl-ball', 'Capture ball', 3200],
+    ['gl-chomp', 'Dot muncher', 2000],
+    ['gl-blocky', 'Blocky green', 1500],
+    ['gl-triangles', 'Golden triangles', 5000],
   ].map(item('frame')),
   ...[
     ['title-rookie', 'Player One', 0],
@@ -62,6 +68,10 @@ export const COSMETICS = [
     ['title-otaku', 'Certified Gamer', 1200],
     ['title-sensei', 'Speedrunner', 2800],
     ['title-legend', 'Loop Legend', 6500],
+    ['gl-title-1up', 'Extra Life', 400],
+    ['gl-title-code', '↑↑↓↓←→←→BA', 900],
+    ['gl-title-alone', 'Dangerous to Go Alone', 1500],
+    ['gl-title-cake', 'The Cake Is a Lie', 2200],
   ].map(item('title')),
   ...[
     ['name-sakura', 'Power-up pink', 300],
@@ -69,6 +79,8 @@ export const COSMETICS = [
     ['name-gold', 'Gold coin', 1200],
     ['name-sunset', 'Synthwave', 2500],
     ['name-aurora', 'RGB shimmer', 6000],
+    ['gl-name-pipe', 'Pipe green', 400],
+    ['gl-name-ring', 'Ring gold', 800],
   ].map(item('name')),
   ...[
     ['banner-dusk', 'Title screen', 350],
@@ -76,12 +88,18 @@ export const COSMETICS = [
     ['banner-manga', 'CRT scanlines', 1600],
     ['banner-city', 'Arcade city', 2800],
     ['banner-stars', 'Space shooter', 5000],
+    ['gl-banner-warp', 'Warp world', 1800],
+    ['gl-banner-maze', 'Maze chase', 2600],
+    ['gl-banner-blocks', 'Falling blocks', 3400],
   ].map(item('banner')),
   ...[
     ['effect-sparkle', 'Power-up', 500],
     ['effect-sakura', 'Coin shower', 1200],
     ['effect-confetti', 'Pixel confetti', 2500],
     ['effect-fireworks', 'Level clear', 5500],
+    ['gl-effect-rings', 'Ring scatter', 1800],
+    ['gl-effect-1up', '1-UP', 2600],
+    ['gl-effect-lines', 'Line clear', 3800],
   ].map(item('effect')),
 ];
 export function normalizeSlots(value) {

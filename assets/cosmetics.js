@@ -88,6 +88,18 @@ export const COSMETIC_ITEMS = [
     price: 5500,
     description: 'Fireworks for a cleared level.',
   },
+  {id: 'gl-title-1up', type: 'title', name: 'Extra Life', price: 400, description: 'Collected one more try.'},
+  {id: 'gl-title-code', type: 'title', name: '↑↑↓↓←→←→BA', price: 900, description: 'You know the code.'},
+  {id: 'gl-title-alone', type: 'title', name: 'Dangerous to Go Alone', price: 1500, description: 'Take this title.'},
+  {id: 'gl-title-cake', type: 'title', name: 'The Cake Is a Lie', price: 2200, description: 'Still waiting for dessert.'},
+  {id: 'gl-name-pipe', type: 'name', name: 'Pipe green', price: 400, description: 'Fresh from the warp zone.'},
+  {id: 'gl-name-ring', type: 'name', name: 'Ring gold', price: 800, description: 'A shining gold gradient.'},
+  {id: 'gl-banner-warp', type: 'banner', name: 'Warp world', price: 1800, description: 'Blue sky, brick floor and a green pipe.'},
+  {id: 'gl-banner-maze', type: 'banner', name: 'Maze chase', price: 2600, description: 'Blue walls, pellets and a dark maze.'},
+  {id: 'gl-banner-blocks', type: 'banner', name: 'Falling blocks', price: 3400, description: 'A stack of coloured blocks waiting for a line.'},
+  {id: 'gl-effect-rings', type: 'effect', name: 'Ring scatter', price: 1800, description: 'Gold rings burst out of you.'},
+  {id: 'gl-effect-1up', type: 'effect', name: '1-UP', price: 2600, description: 'A green 1-UP for every good guess.'},
+  {id: 'gl-effect-lines', type: 'effect', name: 'Line clear', price: 3800, description: 'Coloured blocks clear the screen.'},
 ];
 
 const byId = new Map(COSMETIC_ITEMS.map((item) => [item.id, item]));
@@ -106,6 +118,9 @@ export function nameMarkup(username, look = {}, esc) {
 export const bannerClass = (look) => (valid(look?.banner, 'banner') ? ` has-banner ${look.banner}` : '');
 
 const PARTICLES = {
+  'gl-effect-rings': {count: 28, glyphs: ['◯', '○'], colors: ['#ffd23f', '#ffe680', '#e0a800']},
+  'gl-effect-1up': {count: 12, glyphs: ['1UP'], colors: ['#5fe35f', '#9dff8a']},
+  'gl-effect-lines': {count: 40, glyphs: ['■'], colors: ['#00d8e8', '#f0a000', '#a000f0', '#f0e000', '#00d000', '#e82020']},
   'effect-sparkle': {count: 22, glyphs: ['✦', '✧', '⋆'], colors: ['#fff6c9', '#ffe08a', '#ffffff']},
   'effect-sakura': {count: 30, glyphs: ['●', '◉'], colors: ['#ffd84a', '#ffbf1f', '#fff1a6']},
   'effect-confetti': {count: 40, glyphs: ['■', '▪'], colors: ['#ff4f6d', '#ffd84a', '#4fe3ff', '#7dff6b', '#b18cff']},
