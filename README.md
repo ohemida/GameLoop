@@ -4,6 +4,8 @@ A free, non-commercial video game quiz. Guess the game from screenshots, charact
 box covers, zoom in on a single detail, and find the target in **Gamedle** by comparing year, developer, publisher,
 rating, genres and tags. GameLoop is built on the same engine as [AniLoop](https://github.com/ohemida/AniLoop).
 
+**Play:** https://ohemida.github.io/GameLoop
+
 ## Modes
 
 - **Infinity:** endless rounds in six categories, including Zoom, worth up to 130,000 points. The hosted Infinity leaderboard restarted on 5 December 2026 with server-scored rounds. Correct answers extend your streak across rounds. A wrong answer or skip resets it. For Characters, naming all four earns one streak point. Account records use the default pool and are saved on the server. Guest records stay on the device.
