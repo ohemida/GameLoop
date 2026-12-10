@@ -30,8 +30,8 @@ export const THEMES = [
   },
   {
     id: 'sakura',
-    name: 'Sakura night',
-    description: 'Warm blossom pink on deep plum.',
+    name: 'Pink arcade',
+    description: 'Warm pink on deep plum.',
     colors: ['#0f0a0d', '#1c1218', '#f0a6c4'],
   },
   {
@@ -54,8 +54,8 @@ export const THEMES = [
   },
   {
     id: 'crimson',
-    name: 'Crimson moon',
-    description: 'Shōnen red against the night.',
+    name: 'Boss fight',
+    description: 'Boss-fight red against the night.',
     colors: ['#0e0708', '#1c0f11', '#ff6b6b'],
   },
 ];
@@ -64,8 +64,8 @@ export const BACKGROUNDS = [
   {id: 'dusk', name: 'Mauve dusk', description: 'A soft horizon after the credits.'},
   {id: 'grove', name: 'Night garden', description: 'Subtle layers of midnight green.'},
   {id: 'grid', name: 'Midnight grid', description: 'Fine lines for a focused setup.'},
-  {id: 'blossom', name: 'Blossom haze', description: 'Pink light drifting through the dark.'},
-  {id: 'skyline', name: 'City skyline', description: 'A neon horizon after the last train.'},
+  {id: 'blossom', name: 'Pink haze', description: 'Pink light drifting through the dark.'},
+  {id: 'skyline', name: 'Arcade skyline', description: 'A neon horizon after the last credits.'},
   {id: 'nebula', name: 'Nebula', description: 'Soft violet and blue deep space.'},
 ];
 export {FRAMES} from './avatar.js';
@@ -292,7 +292,7 @@ const TAB_GROUPS = [
   {id: 'themes', label: 'Themes', views: ['themes']},
 ];
 const tabGroup = (id) => TAB_GROUPS.find((g) => g.id === id || g.views.includes(id)) || TAB_GROUPS[0];
-const EFFECT_ICONS = {'effect-sparkle': '✦', 'effect-sakura': '✿', 'effect-confetti': '❖', 'effect-fireworks': '✺'};
+const EFFECT_ICONS = {'effect-sparkle': '✦', 'effect-sakura': '●', 'effect-confetti': '❖', 'effect-fireworks': '✺'};
 const PICTURE_CHECK = {
   'not-configured': 'The automatic safety check is not set up on the server yet.',
   'openai-401': 'The safety check service rejected the server’s API key.',

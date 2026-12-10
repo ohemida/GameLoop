@@ -11562,3 +11562,51 @@ dialog.scene-dialog .dialog-head {
     max-width: 100%;
   }
 }
+
+/* GameLoop cosmetics: arcade versions of the former anime items (ids stay for saved purchases). */
+.frame-ink {
+  border-radius: 18% !important;
+  box-shadow:
+    0 0 0 calc(2 * var(--frame-unit)) #0d0d0d,
+    0 0 0 calc(4 * var(--frame-unit)) #7dff6b,
+    calc(4 * var(--frame-unit)) calc(4 * var(--frame-unit)) 0 calc(4 * var(--frame-unit)) #2c7a24;
+}
+.frame-ink::after {
+  content: '▣';
+  position: absolute;
+  right: -10%;
+  bottom: -10%;
+  color: #7dff6b;
+  font-size: 0.9em;
+  line-height: 1;
+}
+.frame-sakura {
+  box-shadow:
+    0 0 0 3px #111,
+    0 0 0 5px #ff4f6d,
+    0 0 calc(14 * var(--frame-unit)) calc(2 * var(--frame-unit)) rgba(255, 79, 109, 0.35);
+}
+.frame-sakura::after {
+  content: '♥';
+  color: #ff4f6d;
+  text-shadow: 0 0 6px rgba(255, 79, 109, 0.7);
+}
+.name-sakura {
+  color: #ff7ab6;
+}
+.banner-sakura {
+  --banner:
+    linear-gradient(180deg, transparent 62%, #2f8f3a 62% 70%, #246e2d 70% 78%, #5a3a1e 78%),
+    repeating-linear-gradient(90deg, transparent 0 22px, #ffffff10 22px 24px),
+    radial-gradient(circle at 80% 22%, #fff4a8 0 10px, transparent 11px),
+    linear-gradient(180deg, #3c7be0, #7fb4ff);
+}
+.banner-manga {
+  --banner:
+    repeating-linear-gradient(180deg, #00000055 0 2px, transparent 2px 4px),
+    radial-gradient(ellipse at 50% 50%, #1f6b2a, transparent 75%),
+    linear-gradient(135deg, #04140a, #0b2914);
+}
+.celebration.effect-sakura span {
+  text-shadow: 0 0 4px #b8860b;
+}
