@@ -1747,7 +1747,7 @@ function characterView(g) {
     })
     .join(
       '',
-    )}</div>${!submitted ? `<div class="answer-form">${submitControls('2,000 for the name · 500 for the anime')}</div>` : ''}</form>`;
+    )}</div>${!submitted ? `<div class="answer-form">${submitControls('2,000 for the name · 500 for the game')}</div>` : ''}</form>`;
 }
 function mediaElement(m, videoUnlocked, mode = 'audio', cover = null) {
   if (!m) return `<p class="media-error">${t('game.track.none')}</p>`;
@@ -3697,7 +3697,7 @@ const onlineQuestion = {
       });
       const given = game.questions[0].map((_, i) => {
         const e = entries[i] || {};
-        return `<li>${mark(e.character, esc(e.characterValue || 'no name'))}${mark(e.anime, esc(e.animeValue || 'no anime'))}</li>`;
+        return `<li>${mark(e.character, esc(e.characterValue || 'no name'))}${mark(e.anime, esc(e.animeValue || 'no game'))}</li>`;
       });
       const names = entries.filter((e) => e.character).length,
         titles = entries.filter((e) => e.anime).length;
