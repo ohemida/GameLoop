@@ -27,3 +27,4 @@ build/
 pages-build/
 .runtime/
 node_modules/
+supabase/.temp/
