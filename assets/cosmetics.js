@@ -118,11 +118,11 @@ export function nameMarkup(username, look = {}, esc) {
 export const bannerClass = (look) => (valid(look?.banner, 'banner') ? ` has-banner ${look.banner}` : '');
 
 const PARTICLES = {
-  'gl-effect-rings': {count: 28, glyphs: ['◯', '○'], colors: ['#ffd23f', '#ffe680', '#e0a800']},
+  'gl-effect-rings': {count: 24, glyphs: ['img:assets/cosmetics/p-ring.svg'], colors: ['#ffd23f', '#ffe680', '#e0a800']},
   'gl-effect-1up': {count: 12, glyphs: ['1UP'], colors: ['#5fe35f', '#9dff8a']},
   'gl-effect-lines': {count: 40, glyphs: ['■'], colors: ['#00d8e8', '#f0a000', '#a000f0', '#f0e000', '#00d000', '#e82020']},
   'effect-sparkle': {count: 22, glyphs: ['✦', '✧', '⋆'], colors: ['#fff6c9', '#ffe08a', '#ffffff']},
-  'effect-sakura': {count: 30, glyphs: ['●', '◉'], colors: ['#ffd84a', '#ffbf1f', '#fff1a6']},
+  'effect-sakura': {count: 24, glyphs: ['img:assets/cosmetics/p-coin.svg'], colors: ['#ffd84a', '#ffbf1f', '#fff1a6']},
   'effect-confetti': {count: 40, glyphs: ['■', '▪'], colors: ['#ff4f6d', '#ffd84a', '#4fe3ff', '#7dff6b', '#b18cff']},
   'effect-fireworks': {count: 36, glyphs: ['✺', '✹', '·'], colors: ['#ffb347', '#ff6bd6', '#6bc8ff', '#fff27a']},
 };
@@ -138,7 +138,13 @@ export function celebrate(effect) {
   layer.setAttribute('aria-hidden', 'true');
   for (let i = 0; i < spec.count; i++) {
     const p = document.createElement('span');
-    p.textContent = spec.glyphs[i % spec.glyphs.length];
+    const glyph = spec.glyphs[i % spec.glyphs.length];
+    if (glyph.startsWith('img:')) {
+      const img = document.createElement('img');
+      img.src = glyph.slice(4);
+      img.alt = '';
+      p.append(img);
+    } else p.textContent = glyph;
     p.style.setProperty('--x', `${Math.round(Math.random() * 100)}vw`);
     p.style.setProperty('--dx', `${Math.round((Math.random() - 0.5) * 30)}vw`);
     p.style.setProperty('--delay', `${Math.round(Math.random() * 350)}ms`);
