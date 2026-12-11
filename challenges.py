@@ -23,7 +23,8 @@ def themed_entries(entries, filters):
         ('yearMax' not in filters or entry.get('year') is not None and entry['year'] <= filters['yearMax']) and
         includes('genres', entry.get('genres', [])) and includes('tags', entry.get('tags', [])) and
         includes('studios', [entry.get('studio')]) and includes('sources', [entry.get('source')]) and
-        includes('seasons', [entry.get('season')])
+        includes('seasons', [entry.get('season')]) and includes('secondary', entry.get('secondary', [])) and
+        (not filters.get('ids') or entry.get('id') in filters['ids'])
     )]
 
 

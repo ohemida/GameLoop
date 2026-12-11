@@ -11,7 +11,11 @@ export function fastImage(url, width = 960) {
 }
 
 /** src + data-original attributes for an <img>, already HTML-escaped. */
+// Fandom portraits only load with a referrer; this overrides a page-wide no-referrer policy for them.
+const REFERRER_HOSTS = /^https:\/\/static\.wikia\.nocookie\.net\//;
 export function fastSrc(url, width, esc) {
+  if (typeof url === 'string' && REFERRER_HOSTS.test(url))
+    return `src="${esc(url)}" referrerpolicy="strict-origin-when-cross-origin"`;
   const fast = fastImage(url, width);
   return fast === url ? `src="${esc(url)}"` : `src="${esc(fast)}" data-original="${esc(url)}"`;
 }

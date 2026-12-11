@@ -3338,6 +3338,9 @@ h1 {
 .field-result.incorrect {
   color: #efa796;
 }
+.field-result.partial {
+  color: #e8c77a;
+}
 .round-score,
 .category-score {
   border: 1px solid #514456;

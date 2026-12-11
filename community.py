@@ -261,14 +261,15 @@ class Community:
         needle=self.normalize(value);return bool(needle) and any(needle==self.normalize(v) for v in options)
     def title_match(self,value,anime):
         names = [anime.get(key) for key in ('title','englishTitle','alternativeTitle','japaneseTitle','romajiTitle')]
-        return self.match(value,[name for name in names if name] + anime.get('aliases',[]) + anime.get('seriesTitles',[]))
+        return self.match(value,[name for name in names if name] + anime.get('aliases',[]))
     def character_title_match(self,value,anime,character):
-        return self.match(value,character['works']) if character.get('works') else self.title_match(value,anime)
+        # 1 for the character's own entry, 0.5 for another title it appears in (core.js characterCredit).
+        if self.title_match(value,anime):return 1
+        return 0.5 if character.get('works') and self.match(value,character['works']) else 0
     @staticmethod
     def same_series(a,b):
-        # Seasons of one show share a 'series' key in the pool; in Gamedle any of them counts (core.js sameSeries).
-        return bool(a and b) and (a.get('canonicalId', a['id']) == b.get('canonicalId', b['id']) or
-                                  bool(a.get('series')) and a.get('series') == b.get('series'))
+        # Only the exact entry counts; other entries of a series are different answers (core.js sameSeries).
+        return bool(a and b) and a.get('canonicalId', a['id']) == b.get('canonicalId', b['id'])
     def recalculate(self,run):
         if not isinstance(run,dict) or run.get('packKey')!=self.pack_key:raise APIError('Only complete rounds from the default pool can enter the leaderboard.')
         mode=run.get('mode');seed=run.get('seed')
@@ -299,7 +300,7 @@ class Community:
                         for anime_id,ref,entry in zip(questions,refs,entries):
                             anime=self.anime[anime_id];character=next(c for c in anime['characters'] if c['id']==ref)
                             total+=2000 if self.match(entry.get('characterValue'),[character['name'],*character.get('aliases',[])]) else 0
-                            total+=500 if self.character_title_match(entry.get('animeValue'),anime,character) else 0
+                            total+={1:500,0.5:250}.get(self.character_title_match(entry.get('animeValue'),anime,character),0)
                     else:
                         anime=self.anime[game['questions'][i]]
                         if category in {'opening','ending'} and not anime.get(category):raise ValueError()

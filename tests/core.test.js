@@ -258,16 +258,18 @@ test('Invalid opening windows are rejected on import', () => {
   assert.throws(() => validatePack(p), /video window/);
 });
 
-test('any title of a series is a correct answer, but a character only counts for titles it appears in', async () => {
-  const {answerTitles, characterTitles, matches} = await import('../core.js');
-  const first = {id: 'a', title: 'Mulan', aliases: ['Mulan'], series: 's', seriesTitles: ['Mulan II']};
-  const second = {id: 'b', title: 'Mulan II', aliases: ['Mulan II'], series: 's', seriesTitles: ['Mulan']};
-  assert.ok(matches('Mulan II', answerTitles(first)));
-  assert.ok(matches('mulan', answerTitles(second)));
-  const both = {name: 'Mushu', works: ['Mulan', 'Mulan II']};
-  const sequelOnly = {name: 'Mei', works: ['Mulan II']};
-  assert.ok(matches('Mulan II', characterTitles(first, both)));
-  assert.ok(!matches('Mulan', characterTitles(second, sequelOnly)));
-  assert.ok(matches('Mulan II', characterTitles(second, sequelOnly)));
-  assert.ok(matches('Mulan', characterTitles(first, {name: 'Old save'})), 'characters without works use the entry titles');
+test('only the exact title is correct; a character earns full points for its own title and half for another it appears in', async () => {
+  const {answerTitles, characterCredit, creditPoints, sameSeries, matches, roundScore} = await import('../core.js');
+  const gta3 = {id: 'a', title: 'Grand Theft Auto III', aliases: ['GTA 3'], series: 's', seriesTitles: ['Grand Theft Auto V']};
+  const gta5 = {id: 'b', title: 'Grand Theft Auto V', aliases: ['GTA 5'], series: 's', seriesTitles: ['Grand Theft Auto III']};
+  assert.ok(!matches('GTA 3', answerTitles(gta5)), 'another game of the series is a wrong answer');
+  assert.ok(matches('GTA 5', answerTitles(gta5)));
+  assert.ok(!sameSeries(gta3, gta5) && sameSeries(gta5, {...gta5}));
+  const both = {name: 'Claude', works: ['Grand Theft Auto III', 'Grand Theft Auto V']};
+  assert.equal(characterCredit('GTA 5', gta5, both), 1);
+  assert.equal(characterCredit('Grand Theft Auto III', gta5, both), 0.5);
+  assert.equal(characterCredit('Grand Theft Auto III', gta5, {name: 'Franklin', works: ['Grand Theft Auto V']}), 0);
+  assert.equal(characterCredit('GTA 5', gta5, {name: 'Old save'}), 1, 'characters without works use the entry titles');
+  assert.deepEqual([1, 0.5, 0, true, false].map(creditPoints), [500, 250, 0, 500, 0]);
+  assert.equal(roundScore('character', {characters: [{character: true, anime: 0.5}, {character: false, anime: 1}]}), 2750);
 });

@@ -22,7 +22,7 @@ class Rooms:
             old=(previous or {}).get('games',{}).get(category,{});avoid=old.get('questions',[]);questions=[];refs=[];frames=[]
             if category=='character':
                 for level in LEVELS:
-                    candidates=[(a,c) for a in entries for c in a.get('characters',[])]
+                    candidates=[(a,c) for a in entries for c in a.get('characters',[]) if not c.get('retired')]
                     pool=[(a,c) for a,c in candidates if c['difficulty']==level]
                     if items is not None and len({a['id'] for a,c in pool})<4:pool=candidates
                     randomizer.shuffle(pool);selected=[]
@@ -206,7 +206,7 @@ class Rooms:
                 anime=service.anime[anime_id];character=next(c for c in anime['characters'] if c['id']==ref)
                 name=str(entry.get('characterValue',''))[:200];title=str(entry.get('animeValue',''))[:300]
                 name_ok=service.match(name,[character['name'],*character.get('aliases',[])]);anime_ok=service.character_title_match(title,anime,character)
-                score+=(2000 if name_ok else 0)+(500 if anime_ok else 0)
+                score+=(2000 if name_ok else 0)+{1:500,0.5:250}.get(anime_ok,0)
                 outcomes.append({'character':name_ok,'anime':anime_ok,'characterValue':name,'animeValue':title})
             answer['entries']=outcomes
         elif not giveup:

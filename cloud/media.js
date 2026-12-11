@@ -4,8 +4,8 @@
 // Function opens the token, asks wsrv.nl for the cropped/blurred/resized image and streams only that back.
 const encoder = new TextEncoder(),
   decoder = new TextDecoder();
-// GameLoop's pool is IGDB only; AniLoop's TMDB/AniList hosts were never used here and blocked every image.
-const ALLOWED_SOURCES = /^https:\/\/images\.igdb\.com\//;
+// GameLoop uses IGDB images and Fandom character portraits (fetched with a Referer, see FANDOM below).
+const ALLOWED_SOURCES = /^https:\/\/(images\.igdb\.com|static\.wikia\.nocookie\.net)\//;
 // Zoom crops are cut from a 1920×1080 copy of the still so even a 4× crop keeps some detail.
 const ZOOM_WIDTH = 1920,
   ZOOM_HEIGHT = 1080;
@@ -78,7 +78,10 @@ export async function sealMediaLinks(secret, value) {
   );
   return Object.fromEntries(entries);
 }
-const ANILIST = /^https:\/\/s4\.anilist\.co\//;
+const ANILIST = /^https:\/\/(s4\.anilist\.co|static\.wikia\.nocookie\.net)\//;
+// Fandom refuses image requests without a referrer, and wsrv.nl sends none.
+const FANDOM = /^https:\/\/static\.wikia\.nocookie\.net\//;
+const FANDOM_REFERER = 'https://ohemida.github.io/';
 /**
  * Where the server fetches a media spec from. wsrv.nl refuses AniList URLs, so AniList images are fetched
  * directly; when one must be blurred or resized, wsrv gets a server-only sealed `raw` link to this function
@@ -126,7 +129,11 @@ export async function mediaResponse(secret, token, fetcher = fetch, {publicUrl =
   if (!spec) return new Response('Unknown media.', {status: 404, headers: {'Access-Control-Allow-Origin': '*'}});
   let upstream;
   try {
-    upstream = await fetcher(await upstreamFor(spec, {secret, publicUrl}), {signal: AbortSignal.timeout(10000)});
+    const url = await upstreamFor(spec, {secret, publicUrl});
+    upstream = await fetcher(url, {
+      signal: AbortSignal.timeout(10000),
+      ...(FANDOM.test(url) ? {headers: {Referer: FANDOM_REFERER}} : {}),
+    });
   } catch {
     upstream = null;
   }

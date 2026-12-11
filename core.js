@@ -47,7 +47,7 @@ export const CATEGORIES = [
 ];
 export const MAX_SCORE = 100000;
 /** Blur radius (px at 480 px width) of a Covers question before and after its clue. */
-export const COVER_BLUR = [22, 11];
+export const COVER_BLUR = [14, 7];
 export const ZOOM = {
   id: 'zoom',
   name: 'Zoom',
@@ -87,14 +87,21 @@ export function animeTitles(entry) {
     ...(entry.aliases || []),
   ].filter(Boolean);
 }
-/** Titles accepted as a correct answer: the entry's own titles plus every title of its series. */
+/** Titles accepted as a correct answer: only the entry's own titles. Another entry of the same series is a different answer. */
 export function answerTitles(entry) {
-  return [...animeTitles(entry), ...(entry.seriesTitles || [])];
+  return animeTitles(entry);
 }
 /** Titles accepted for a character's game/cartoon: only the titles it appears in. */
 export function characterTitles(entry, character) {
   return character?.works?.length ? character.works : animeTitles(entry);
 }
+/** Credit for a character's title: its own entry earns 1 (full points), another title it appears in 0.5, anything else 0. */
+export function characterCredit(value, entry, character) {
+  if (matches(value, animeTitles(entry))) return 1;
+  return matches(value, characterTitles(entry, character)) ? 0.5 : 0;
+}
+/** Points for a title credit; saved answers from before partial credit hold true/false. */
+export const creditPoints = (credit) => (credit === 0.5 ? 250 : credit ? 500 : 0);
 const animeIndexes = new WeakMap();
 export const canonicalAnimeId = (pack, id) => (Object.hasOwn(pack?.redirects || {}, id) ? pack.redirects[id] : id);
 
@@ -145,9 +152,11 @@ export function shuffled(items, random) {
   return a;
 }
 export const LEVELS = ['Easy', 'Medium', 'Hard'];
+/** Characters that can still be drawn; retired ones (a wrong picture) only stay so saved rounds keep working. */
+export const activeCharacters = (entry) => (entry?.characters || []).filter((c) => !c.retired);
 export function eligible(entry, category) {
   if (category === 'screenshot' || category === 'zoom') return Boolean(entry.screenshots?.length);
-  if (category === 'character') return Boolean(entry.characters?.length || (entry.characterImage && entry.character));
+  if (category === 'character') return Boolean(entry.characters?.some((c) => !c.retired) || (entry.characterImage && entry.character));
   // GameLoop: Artwork (opening) shows official art, Covers (ending) a blurred box cover.
   if (category === 'opening') return Boolean(entry.opening?.images?.length);
   if (category === 'ending') return Boolean(entry.ending?.image);
@@ -168,7 +177,7 @@ export function poolCounts(entries) {
       c.id,
       LEVELS.map((level) =>
         c.id === 'character'
-          ? new Set(entries.flatMap((a) => (a.characters || []).filter((v) => v.difficulty === level).map((v) => v.id)))
+          ? new Set(entries.flatMap((a) => activeCharacters(a).filter((v) => v.difficulty === level).map((v) => v.id)))
               .size
           : entries.filter((a) => eligible(a, c.id) && (a[c.id]?.difficulty || a.difficulty?.[c.id]) === level).length,
       ),
@@ -178,7 +187,7 @@ export function poolCounts(entries) {
 export function practiceCategories(entries) {
   return CATEGORIES.filter(({id}) => {
     if (id === 'character')
-      return new Set(entries.flatMap((entry) => (entry.characters || []).map((c) => c.id))).size >= 4;
+      return new Set(entries.flatMap((entry) => activeCharacters(entry).map((c) => c.id))).size >= 4;
     return entries.filter((entry) => eligible(entry, id)).length >= (id === 'anidle' ? 1 : 3);
   }).map(({id}) => id);
 }
@@ -221,7 +230,7 @@ export function createSession(mode, number, seed, items, packKey = 'starter', pr
       );
     } else if (c.id === 'character') {
       const characters = entries.flatMap((a) =>
-        (a.characters || []).map((v) => ({id: v.id, animeId: a.id, difficulty: v.difficulty})),
+        activeCharacters(a).map((v) => ({id: v.id, animeId: a.id, difficulty: v.difficulty})),
       );
       questions = LEVELS.map((level) => {
         const matching = characters.filter((v) => v.difficulty === level);
@@ -286,7 +295,7 @@ export function createSession(mode, number, seed, items, packKey = 'starter', pr
 }
 export function roundScore(category, {correct = false, hints = 0, characters = [], attempt = 1} = {}) {
   if (category === 'character')
-    return characters.reduce((s, c) => s + (c.character ? 2000 : 0) + (c.anime ? 500 : 0), 0);
+    return characters.reduce((s, c) => s + (c.character ? 2000 : 0) + creditPoints(c.anime), 0);
   if (!correct) return 0;
   if (category === 'anidle') return Math.max(0, 10000 - Math.max(0, attempt - 3) * 500);
   return Math.max(0, (['screenshot', 'zoom'].includes(category) ? 10000 : 5000) - hints * 2500);
@@ -332,9 +341,9 @@ export const normalize = (value) =>
 export function matches(value, options) {
   return Boolean(normalize(value)) && options.some((x) => normalize(x) === normalize(value));
 }
-/** Seasons of one show share a `series` key in the pool; in Gamedle, guessing any of them counts. */
+/** Only the exact entry counts: entries of one series (GTA III and GTA V) are different answers. */
 export function sameSeries(a, b) {
-  return !!a && !!b && ((a.canonicalId || a.id) === (b.canonicalId || b.id) || (!!a.series && a.series === b.series));
+  return !!a && !!b && (a.canonicalId || a.id) === (b.canonicalId || b.id);
 }
 function unknownComparison(guess) {
   return {

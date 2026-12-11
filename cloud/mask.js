@@ -81,7 +81,7 @@ export function maskGame(game, category, context) {
         out.opening = {images: [image(images[0], salt, {w: 1280})]};
         if (active && game.hints.length) {
           if (images[1]) out.opening.images.push(image(images[1], salt, {w: 1280}));
-          else out.cover = image(entry.cover, salt, {w: 300, blur: 10});
+          else out.cover = image(entry.cover, salt, {w: 300, blur: 7});
         }
       }
     } else if (category === 'ending') {
@@ -99,7 +99,7 @@ export function maskGame(game, category, context) {
           .filter(Boolean)
           .map((guess) => [guess.id, compareAnime(guess, entry)]),
       );
-      out.cover = attempt >= 13 ? image(entry.cover, salt, {w: 200, blur: 12}) : null;
+      out.cover = attempt >= 13 ? image(entry.cover, salt, {w: 200, blur: 8}) : null;
       out.synopsis = attempt >= 18 ? entry.synopsis || 'No synopsis available.' : '';
       out.popularCharacter = attempt >= 22 ? entry.popularCharacter || '' : '';
     }

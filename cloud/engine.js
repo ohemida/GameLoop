@@ -13,6 +13,8 @@ import {
   sessionCategories,
   answerTitles,
   characterTitles,
+  characterCredit,
+  creditPoints,
 } from '../core.js';
 export class GameError extends Error {
   constructor(message, status = 400) {
@@ -156,7 +158,7 @@ export function recalculate(run, pack) {
             check(c && e, 'Invalid character reference.');
             sum +=
               (matches(e.characterValue, [c.name, ...(c.aliases || [])]) ? 2000 : 0) +
-              (matches(e.animeValue, characterTitles(a, c)) ? 500 : 0);
+              creditPoints(characterCredit(e.animeValue, a, c));
           }
         } else {
           const a = catalog.get(g.questions[i]);
@@ -312,8 +314,8 @@ export function answerRoom(g, category, index, data, pack, giveup) {
       const name = String(e.characterValue || '').slice(0, 200),
         title = String(e.animeValue || '').slice(0, 300),
         character = matches(name, [c.name, ...(c.aliases || [])]),
-        anime = matches(title, characterTitles(a, c));
-      score += (character ? 2000 : 0) + (anime ? 500 : 0);
+        anime = characterCredit(title, a, c);
+      score += (character ? 2000 : 0) + creditPoints(anime);
       answer.entries.push({character, anime, characterValue: name, animeValue: title});
     }
   } else if (!giveup) {

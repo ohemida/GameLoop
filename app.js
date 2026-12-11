@@ -54,6 +54,9 @@ import {
   summarizeGamedle,
   ARCHIVE_START,
   sameSeries,
+  activeCharacters,
+  characterCredit,
+  creditPoints,
   videoBounds,
   maskTitle,
   sessionCategories,
@@ -1212,7 +1215,7 @@ function loopSummary(id) {
     : '';
 }
 function characterFeedback(a, r) {
-  return `<div class="character-feedback"><p class="field-result ${r?.character ? 'correct' : 'incorrect'}"><span aria-label="Name ${r?.character ? 'correct' : 'incorrect'}">${r?.character ? '✓' : '✕'}</span><strong>${esc(a.character)}</strong></p><p class="field-result ${r?.anime ? 'correct' : 'incorrect'}"><span aria-label="Game ${r?.anime ? 'correct' : 'incorrect'}">${r?.anime ? '✓' : '✕'}</span>${titleMarkup(a)}</p><span class="subtle">${fmt((r?.character ? 2000 : 0) + (r?.anime ? 500 : 0))} / 2,500 points</span></div>`;
+  return `<div class="character-feedback"><p class="field-result ${r?.character ? 'correct' : 'incorrect'}"><span aria-label="Name ${r?.character ? 'correct' : 'incorrect'}">${r?.character ? '✓' : '✕'}</span><strong>${esc(a.character)}</strong></p><p class="field-result ${r?.anime === 0.5 ? 'partial' : r?.anime ? 'correct' : 'incorrect'}"><span aria-label="Game ${r?.anime === 0.5 ? 'half credit: another game with this character' : r?.anime ? 'correct' : 'incorrect'}">${r?.anime === 0.5 ? '½' : r?.anime ? '✓' : '✕'}</span>${titleMarkup(a)}</p><span class="subtle">${fmt((r?.character ? 2000 : 0) + creditPoints(r?.anime))} / 2,500 points</span></div>`;
 }
 function anidleClues(g, target) {
   const cover = `<div class="clue-cover"><img id="${hintResource(target.cover, 'cover')}" alt="Blurred game cover"></div>`;
@@ -1775,7 +1778,7 @@ function musicView(g) {
     const images = a.opening?.images || [];
     const cover = open && !images[1] ? a.cover : null;
     stage = images[0]
-      ? `<div class="image-round artwork-round"><img class="image-round-main" ${fastSrc(images[0], 1280, esc)} decoding="async" alt="Mystery artwork">${open && images[1] ? `<img class="image-round-extra" ${fastSrc(images[1], 1280, esc)} decoding="async" alt="Second artwork clue">` : ''}${cover ? `<figure class="image-round-cover"><img ${fastSrc(cover, 300, esc)} style="${submitted || a.masked ? '' : 'filter:blur(10px)'}" alt="Blurred cover clue"><figcaption>Cover clue</figcaption></figure>` : ''}</div>`
+      ? `<div class="image-round artwork-round"><img class="image-round-main" ${fastSrc(images[0], 1280, esc)} decoding="async" alt="Mystery artwork">${open && images[1] ? `<img class="image-round-extra" ${fastSrc(images[1], 1280, esc)} decoding="async" alt="Second artwork clue">` : ''}${cover ? `<figure class="image-round-cover"><img ${fastSrc(cover, 300, esc)} style="${submitted || a.masked ? '' : 'filter:blur(7px)'}" alt="Blurred cover clue"><figcaption>Cover clue</figcaption></figure>` : ''}</div>`
       : `<p class="media-error">${t('game.track.none')}</p>`;
     clue = hasHint ? hintLabel('Artwork clue', 'Used', 'used') : hintLabel('Artwork clue', submitted ? 'Not used' : 'Costs 2,500');
   } else {
@@ -1917,7 +1920,7 @@ function libraryResults() {
 function libraryCardMetadata(a) {
   return [
     a.screenshots?.length && t('pool.meta.scenes', {count: fmt(a.screenshots.length)}),
-    a.characters?.length && t('pool.meta.characters', {count: fmt(a.characters.length)}),
+    activeCharacters(a).length && t('pool.meta.characters', {count: fmt(activeCharacters(a).length)}),
     a.opening && t('categories.opening'),
     a.ending && t('categories.ending'),
   ]
@@ -1938,8 +1941,8 @@ function libraryDetailView(a) {
     )
     .join('');
   return `<div class="pool-detail-backdrop" data-action="library-close"></div><section class="pool-detail" role="dialog" aria-modal="true" aria-labelledby="pool-detail-title"><div class="pool-detail-hero">${a.cover ? `<img class="pool-detail-blur" ${fastSrc(a.cover, 300, esc)} alt="">` : ''}<div class="pool-detail-cover">${a.cover ? `<img ${fastSrc(a.cover, 300, esc)} alt="Cover">` : '<span class="cover-placeholder">▧</span>'}</div><div class="pool-detail-head"><span class="mode-label">${esc([a.year, a.source].filter(Boolean).join(' · '))}</span><h2 id="pool-detail-title">${titleMarkup(a)}</h2><p class="subtle">${esc(a.studio || 'Unknown studio')}${a.score ? ` · ★ ${Number(a.score).toFixed(2)}` : ''}</p><div class="pool-genres">${(a.genres || []).map((g) => `<span>${esc(g)}</span>`).join('')}</div></div>${button('library-close', '✕', 'pool-detail-close', 'aria-label="Close details"')}</div><div class="pool-detail-body">${a.hasSynopsis || a.synopsis ? `<p class="synopsis-clue library-synopsis" data-synopsis-id="${esc(a.id)}">${esc(synopsisText(a))}</p>` : ''}${a.screenshots?.length ? `<h3>Scenes</h3><div class="pool-scenes">${a.screenshots.map((src) => `<img loading="lazy" decoding="async" ${fastSrc(src, 480, esc)} alt="Scene from ${esc(libraryTitle(a))}">`).join('')}</div>` : ''}${
-    a.characters?.length
-      ? `<h3>Characters</h3><div class="pool-characters">${a.characters
+    activeCharacters(a).length
+      ? `<h3>Characters</h3><div class="pool-characters">${activeCharacters(a)
           .slice(0, 12)
           .map(
             (c) =>
@@ -2216,7 +2219,7 @@ function confirmDialog(title, body, action, label) {
   dialog.showModal();
 }
 function help() {
-  dialog.innerHTML = `<div class="dialog-head"><h2 id="dialog-title">${t('help.title')}</h2>${button('close-dialog', '×', '', 'aria-label="Close dialog"')}</div><div class="help-copy"><p>${t('anidle.help.related')}</p><p>${t('zoom.help')}</p><p>${t('infinity.help.round')}</p><h3>Category loop</h3><p>Want only screenshots, or only openings? Switch to <strong>⟳ Category loop</strong> and pick a category. Every loop round has three questions (one game for Gamedle); finish it and start the next round with one click. Each category keeps its own round counter, best score and average, separate from Infinity and the daily quiz.</p><h3>${t('infinity.help.scoring')}</h3><ul><li><strong>Screenshots:</strong> Three questions worth 10,000 points each. Every additional clue costs 2,500 points. Each question has three real scenes, selected randomly.</li><li><strong>Characters:</strong> Three questions with four characters each. Earn 2,000 points for each name and 500 for their game. Partial answers count.</li><li><strong>Artwork & Covers:</strong> Three questions per category, worth 5,000 points each. Artwork shows official or concept art; its clue (2,500 points) adds a second artwork, or the cover when there is none. Covers shows a blurred box cover; its clue (2,500 points) makes it sharper.</li><li><strong>Gamedle:</strong> Earn 10,000 points on guesses 1–3, then lose 500 per guess, including skips. You have 22 guesses, with 500 points available on the last. Cover clue at guess 13, synopsis at 18, most popular character at 22. The summary combines evidence from previous guesses.</li></ul><p>In Gamedle, green means a match and amber a secondary tag. Arrows show whether the target year or rating is higher or lower. Ratings are saved catalog values; each guess shows its source. Missing values appear as —.</p><h3>Daily quiz & saves</h3><p>${cloudMode ? 'The daily quiz is the same for everyone, resets at midnight UTC and needs an account: you get one attempt, and the server checks every answer. Infinity and Category loops need no account and are saved in your browser; signed-in players also get a cloud copy.' : 'The Daily resets at midnight UTC. Sign in for one server-checked attempt a day, a leaderboard score and a Daily streak. Guests can play Daily practice, Infinity and Category loops on this device.'}</p></div>`;
+  dialog.innerHTML = `<div class="dialog-head"><h2 id="dialog-title">${t('help.title')}</h2>${button('close-dialog', '×', '', 'aria-label="Close dialog"')}</div><div class="help-copy"><p>${t('anidle.help.related')}</p><p>${t('zoom.help')}</p><p>${t('infinity.help.round')}</p><h3>Category loop</h3><p>Want only screenshots, or only openings? Switch to <strong>⟳ Category loop</strong> and pick a category. Every loop round has three questions (one game for Gamedle); finish it and start the next round with one click. Each category keeps its own round counter, best score and average, separate from Infinity and the daily quiz.</p><h3>${t('infinity.help.scoring')}</h3><ul><li><strong>Screenshots:</strong> Three questions worth 10,000 points each. Every additional clue costs 2,500 points. Each question has three real scenes, selected randomly.</li><li><strong>Characters:</strong> Three questions with four characters each. Earn 2,000 points for each name and 500 for their game, or 250 for another game the character also appears in. Only the exact game counts as a correct title elsewhere: Grand Theft Auto III is not Grand Theft Auto V. Partial answers count.</li><li><strong>Artwork & Covers:</strong> Three questions per category, worth 5,000 points each. Artwork shows official or concept art; its clue (2,500 points) adds a second artwork, or the cover when there is none. Covers shows a blurred box cover; its clue (2,500 points) makes it sharper.</li><li><strong>Gamedle:</strong> Earn 10,000 points on guesses 1–3, then lose 500 per guess, including skips. You have 22 guesses, with 500 points available on the last. Cover clue at guess 13, synopsis at 18, most popular character at 22. The summary combines evidence from previous guesses.</li></ul><p>In Gamedle, green means a match and amber a secondary tag. Arrows show whether the target year or rating is higher or lower. Ratings are saved catalog values; each guess shows its source. Missing values appear as —.</p><h3>Daily quiz & saves</h3><p>${cloudMode ? 'The daily quiz is the same for everyone, resets at midnight UTC and needs an account: you get one attempt, and the server checks every answer. Infinity and Category loops need no account and are saved in your browser; signed-in players also get a cloud copy.' : 'The Daily resets at midnight UTC. Sign in for one server-checked attempt a day, a leaderboard score and a Daily streak. Guests can play Daily practice, Infinity and Category loops on this device.'}</p></div>`;
   dialog.showModal();
 }
 function resolveTitle(value) {
@@ -2957,7 +2960,7 @@ async function submit(form) {
       if (av && !resolveTitle(av)) invalid = true;
       return {
         character: matches(cv, [a.character, ...(a.characterAliases || [])]),
-        anime: matches(av, a.characterWorks || animeTitles(a)),
+        anime: characterCredit(av, a, {works: a.characterWorks}),
         characterValue: cv,
         animeValue: av,
       };

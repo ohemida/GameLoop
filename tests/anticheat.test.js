@@ -105,7 +105,7 @@ test('character questions hide names and character ids', () => {
   const slot = media[game.questions[0][0]];
   assert.equal(slot.characters[0].name, '');
   assert.equal(slot.characters[0].id, game.characterRefs[0][0]);
-  assert.ok(specOf(slot.characters[0].image).u.startsWith('https://images.igdb.com/'));
+  assert.ok(/^https:\/\/(images\.igdb\.com|static\.wikia\.nocookie\.net)\//.test(specOf(slot.characters[0].image).u));
 });
 
 test('a masked session never contains an unanswered answer id', () => {
