@@ -68,10 +68,10 @@ with sync_playwright() as pw:
  expect(p.locator('.anidle-known')).to_have_count(1)
  p.locator('#answer').fill('unfinished');click(p,'toggle-summary');expect(p.locator('#anidle-summary')).not_to_be_visible();expect(p.locator('#answer')).to_have_value('unfinished')
  p.reload(wait_until='networkidle');click(p,'play:anidle');expect(p.locator('#anidle-summary')).not_to_be_visible();click(p,'toggle-summary')
- for attempt in [13,18,22]:
+ for attempt in [8,13,18,22]:
   click(p,'skip-anidle');assert game(p,'anidle')['attempt']==attempt
-  expect(p.locator('.clue-cover img')).to_be_visible()
-  if attempt<18:expect(p.locator('.synopsis-clue')).to_contain_text('5 guesses')
+  if attempt>=13:expect(p.locator('.clue-cover img')).to_be_visible()
+  if attempt<18:expect(p.locator('.synopsis-clue')).to_contain_text(str(18-attempt)+' guesses')
   else:expect(p.locator('.synopsis-clue')).to_have_text(target['synopsis'])
   if attempt<22:expect(p.locator('.popular-character-clue')).to_contain_text(str(22-attempt)+' guesses')
   else:expect(p.locator('.popular-character-clue')).to_have_text(target['popularCharacter'])

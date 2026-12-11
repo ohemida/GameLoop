@@ -17,7 +17,7 @@ import {createCloudRuntime} from './assets/cloud-runtime.js';
 import {readRoute, routeHash} from './assets/navigation.js';
 import {privacyGate} from './assets/privacy-choice.js';
 import {createPolicies, POLICY_PAGES} from './assets/policies.js';
-import {createBugReport} from './assets/bug-report.js';
+import {createBugReport, CATEGORIES as BUG_CATEGORIES} from './assets/bug-report.js';
 import {createAppearance} from './assets/appearance.js';
 import {createStatistics, captureRound, recordActivity, snapshotRound} from './assets/statistics.js';
 import {createFriends} from './assets/friends-ui.js';
@@ -490,7 +490,7 @@ function shortcutHelp() {
 function accountView() {
   if (!currentUser)
     return `<section class="community-intro"><img class="community-logo" src="assets/mark.svg" alt="GameLoop original logo"><h1>${t('hub.start.account')}</h1><p>${t('hub.account.copy')}</p><div class="hero-actions">${button('register', 'Create account')}${button('login', 'Sign in', 'btn ghost')}</div></section>${languageSettings()}`;
-  return `<section class="community-intro account-intro${bannerClass(ownLook())}"><span class="mode-label">${t('account.yours')}</span><h1>${nameMarkup(currentUser.username, ownLook(), esc)}</h1><p class="subtle">${currentUser.provider === 'supabase' ? 'Supabase account · Cloud game community' : 'Local account · Stored on this GameLoop server'}</p><p class="profile-infinity-streak">${t('infinity.best')} <strong>${fmt(infinityBest())}</strong></p></section><div class="account-customize">${appearance.accountSections()}</div>${languageSettings()}${reminders.view()}${achievementsView()}<section class="panel account-settings"><h2>${t('account')}</h2><p class="subtle">${t('account.public')} Your password is never stored in plain text. ${cloudMode ? 'Quiz progress and custom media stay on this browser.' : 'Solo games and custom media stay on this browser; room progress is shared on the server.'}</p><div class="hero-actions">${button('export-account', 'Download my account data', 'btn ghost small')}${button('logout', 'Sign out', 'btn ghost small')}</div></section><section class="panel account-danger"><h2>${t('account.delete')}</h2><p class="subtle">Permanently removes your account, sessions, and all your leaderboard entries. Your local game progress remains on this device.</p><form data-community-form="delete" class="account-form"><div class="field"><label for="delete-password">${t('account.current.password')}</label><input id="delete-password" name="password" type="password" autocomplete="current-password" minlength="12" maxlength="128" required></div><label class="delete-confirm"><input type="checkbox" name="confirm" required> I want to permanently delete my account and scores.</label><p class="account-error" role="alert" hidden></p><button class="btn ghost" type="submit">Delete my account</button></form></section>`;
+  return `<section class="community-intro account-intro${bannerClass(ownLook())}"><span class="mode-label">${t('account.yours')}</span><h1>${nameMarkup(currentUser.username, ownLook(), esc)}</h1><p class="subtle">${currentUser.provider === 'supabase' ? 'Supabase account · Cloud game community' : 'Local account · Stored on this GameLoop server'}</p><p class="profile-infinity-streak">${t('infinity.best')} <strong>${fmt(infinityBest())}</strong></p></section><div class="account-customize">${appearance.accountSections()}</div>${languageSettings()}${reminders.view()}${franchiseProgressView()}${achievementsView()}<section class="panel account-settings"><h2>${t('account')}</h2><p class="subtle">${t('account.public')} Your password is never stored in plain text. ${cloudMode ? 'Quiz progress and custom media stay on this browser.' : 'Solo games and custom media stay on this browser; room progress is shared on the server.'}</p><div class="hero-actions">${button('export-account', 'Download my account data', 'btn ghost small')}${button('logout', 'Sign out', 'btn ghost small')}</div></section><section class="panel account-danger"><h2>${t('account.delete')}</h2><p class="subtle">Permanently removes your account, sessions, and all your leaderboard entries. Your local game progress remains on this device.</p><form data-community-form="delete" class="account-form"><div class="field"><label for="delete-password">${t('account.current.password')}</label><input id="delete-password" name="password" type="password" autocomplete="current-password" minlength="12" maxlength="128" required></div><label class="delete-confirm"><input type="checkbox" name="confirm" required> I want to permanently delete my account and scores.</label><p class="account-error" role="alert" hidden></p><button class="btn ghost" type="submit">Delete my account</button></form></section>`;
 }
 function currentShare() {
   const s = session();
@@ -546,7 +546,7 @@ function shareActions() {
   return button('share', 'Share result', 'btn') + button('share-image', 'Download image', 'btn secondary small');
 }
 function scoreButton() {
-  if (isLoop() || isArchive()) return '';
+  if (isLoop() || isArchive() || testMode) return '';
   const finished = completedCount(session()) === sessionCategories(session()).length;
   if (remoteDaily()) return finished ? '<span class="reward-claimed">✓ Saved to the leaderboard</span>' : '';
   if (cloudMode)
@@ -655,6 +655,7 @@ async function loadLeaderboard() {
   }
 }
 async function publishScore() {
+  if (testMode) return; // admin test rounds never reach the leaderboard
   if (!currentUser) {
     authDialog();
     return;
@@ -799,6 +800,7 @@ const localInfinityStarted = () =>
     (game) => game.scores?.length || game.guesses?.length || game.hints?.length,
   );
 const remoteInfinity = () =>
+  !testMode &&
   !!currentUser &&
   accountChecked &&
   !social.active &&
@@ -945,6 +947,7 @@ function toast(message) {
 }
 let cloudSaveTimer;
 function persist() {
+  if (testMode) return;
   try {
     state.savedAt = Date.now();
     writeState(state);
@@ -1112,8 +1115,12 @@ function characterFeedback(a, r) {
   return `<div class="character-feedback"><p class="field-result ${r?.character ? 'correct' : 'incorrect'}"><span aria-label="Name ${r?.character ? 'correct' : 'incorrect'}">${r?.character ? '✓' : '✕'}</span><strong>${esc(a.character)}</strong></p><p class="field-result ${r?.anime === 0.5 ? 'partial' : r?.anime ? 'correct' : 'incorrect'}"><span aria-label="Game ${r?.anime === 0.5 ? 'half credit: another game with this character' : r?.anime ? 'correct' : 'incorrect'}">${r?.anime === 0.5 ? '½' : r?.anime ? '✓' : '✕'}</span>${titleMarkup(a)}</p><span class="subtle">${fmt((r?.character ? 2000 : 0) + creditPoints(r?.anime))} / 2,500 points</span></div>`;
 }
 function anidleClues(g, target) {
-  const cover = `<div class="clue-cover"><img id="${hintResource(target.cover, 'cover')}" alt="Blurred game cover"></div>`;
-  return `<section class="anidle-clue-panel" aria-label="Gamedle clues"><h2>${t('clues')}</h2><div class="clue-panel-content">${cover}<div class="clue-panel-text"><h3>${t('anidle.synopsis')}</h3><p class="synopsis-clue ${g.attempt < 18 ? 'locked' : ''}" ${target.masked ? '' : `data-synopsis-id="${esc(target.id)}"`}>${g.attempt >= 18 ? esc(synopsisText(target)) : `Unlocks in ${18 - g.attempt} guesses`}</p><h3>${t('anidle.popular')}</h3><p class="popular-character-clue ${g.attempt < 22 ? 'locked' : ''}">${g.attempt >= 22 ? esc(target.popularCharacter) : `Unlocks in ${22 - g.attempt} guesses`}</p></div></div></section>`;
+  const cover =
+    g.attempt >= 13
+      ? `<div class="clue-cover"><img id="${hintResource(target.cover, 'cover')}" alt="Blurred game cover"></div>`
+      : `<div class="clue-cover locked"><p>Cover unlocks in ${13 - g.attempt} guesses</p></div>`;
+  const developer = target.masked ? target.developer : target.studio || 'Unknown developer';
+  return `<section class="anidle-clue-panel" aria-label="Gamedle clues"><h2>${t('clues')}</h2><div class="clue-panel-content">${cover}<div class="clue-panel-text"><h3>Developer</h3><p class="developer-clue">${esc(developer || '')}</p><h3>${t('anidle.synopsis')}</h3><p class="synopsis-clue ${g.attempt < 18 ? 'locked' : ''}" ${target.masked ? '' : `data-synopsis-id="${esc(target.id)}"`}>${g.attempt >= 18 ? esc(synopsisText(target)) : `Unlocks in ${18 - g.attempt} guesses`}</p><h3>${t('anidle.popular')}</h3><p class="popular-character-clue ${g.attempt < 22 ? 'locked' : ''}">${g.attempt >= 22 ? esc(target.popularCharacter) : `Unlocks in ${22 - g.attempt} guesses`}</p></div></div></section>`;
 }
 function anidleSummaryView(g, target) {
   const entries = ids();
@@ -1130,7 +1137,7 @@ function anidleSummaryView(g, target) {
             : ['?', 'unknown'];
   const one = (list) => (list.length ? [list.map(esc).join(' / '), 'hit'] : ['?', 'unknown']);
   const cell = ([value, stateName], key) => `<td>${anidleCellLabel(key)}${anidlePill(value, stateName)}</td>`;
-  return `<tbody id="anidle-summary" class="anidle-known-row" ${state.showSummary === false ? 'hidden' : ''}><tr><th scope="row"><span class="known-label">${t('anidle.known')}</span></th>${cell(range(data.year), 'year')}${cell(one(data.studios), 'studio')}${cell(one(data.sources), 'source')}${cell(range(data.score), 'rating')}<td>${anidleCellLabel('genres')}${anidleChipList(data.genres.map((t) => [t, 'hit']))}</td><td>${anidleCellLabel('tags')}${anidleChipList(
+  return `<tbody id="anidle-summary" class="anidle-known-row" ${state.showSummary === false ? 'hidden' : ''}><tr><th scope="row"><span class="known-label">${t('anidle.known')}</span></th>${cell(range(data.year), 'year')}${cell(one(data.studios), 'studio')}${cell(one(data.sources), 'source')}${cell(range(data.score), 'rating')}<td>${anidleCellLabel('platforms')}${anidleChipList((data.platforms || []).map((t) => [t, 'hit']))}</td><td>${anidleCellLabel('genres')}${anidleChipList(data.genres.map((t) => [t, 'hit']))}</td><td>${anidleCellLabel('tags')}${anidleChipList(
     data.tags.map((t) => [t.value, t.match === 'primary' ? 'hit' : 'near']),
   )}</td></tr></tbody>`;
 }
@@ -1337,7 +1344,17 @@ function modeToolbar() {
                   ? ` · ${button('daily-test', testDaily ? 'Back to real Daily' : 'Test Daily (admin)', 'link-button')}${testDaily ? ' · ' + button('daily-test-new', 'New test', 'link-button') : ''}`
                   : ''
               }`;
-  return `<div class="toolbar"><div class="segmented" role="group" aria-label="Game mode">${modes.map(([id, label, on]) => button(id, label, on ? 'selected' : '', 'aria-pressed="' + on + '"')).join('')}</div><span class="round-label">${extra}<span>${info}</span></span></div>`;
+  // Admins: test Infinity and Category loops without saving anything.
+  const testChip =
+    currentUser?.isAdmin && ['infinity', 'loop'].includes(state.mode) && !social.active
+      ? button(
+          'admin-test-mode',
+          testMode ? '✓ Test mode · not saved' : 'Test mode (admin)',
+          'toolbar-chip' + (testMode ? ' selected test-mode-chip' : ''),
+          'aria-pressed="' + !!testMode + '" title="Play without saving: no statistics, streaks, achievements, cloud copy or leaderboard. Turning it off restores your real progress."',
+        )
+      : '';
+  return `<div class="toolbar"><div class="segmented" role="group" aria-label="Game mode">${modes.map(([id, label, on]) => button(id, label, on ? 'selected' : '', 'aria-pressed="' + on + '"')).join('')}</div><span class="round-label">${extra}${testChip}<span>${info}</span></span></div>`;
 }
 // Every December the new GameLoop Wrapped is announced on the overview.
 function wrappedBanner() {
@@ -1523,7 +1540,7 @@ function dashboard() {
 function mediaNotice() {
   const entries = pack.anime;
   const counts = catalogIndex(entries).counts;
-  return `<aside class="notice"><span>◉</span><span><strong>${entries.length} games in the pool</strong> · ${counts.screenshot.reduce((a, b) => a + b, 0)} screenshot sets · ${counts.character.reduce((a, b) => a + b, 0)} characters · ${counts.opening.reduce((a, b) => a + b, 0) + counts.ending.reduce((a, b) => a + b, 0)} artwork and cover questions. Questions are reshuffled every round. ${button('library', 'Explore the pool', '')}</span></aside>`;
+  return `<aside class="notice"><span>◉</span><span><strong>${entries.length} games in the pool</strong> · ${counts.screenshot.reduce((a, b) => a + b, 0)} screenshot sets · ${counts.character.reduce((a, b) => a + b, 0)} characters · ${counts.opening.reduce((a, b) => a + b, 0)} soundtracks · ${counts.ending.reduce((a, b) => a + b, 0)} covers. Questions are reshuffled every round. ${button('library', 'Explore the pool', '')}</span></aside>`;
 }
 function field(name, label, list = 'anime', value = '') {
   return `<div class="field"><label for="${name}">${localize(label)}</label><input id="${name}" name="${name}" value="${esc(value)}" data-suggest="${list}" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${name}-suggestions" autocomplete="off" placeholder="${t(list === 'character' ? 'game.name.placeholder' : 'game.title.placeholder')}"><div class="suggestions" id="${name}-suggestions" role="listbox" hidden></div></div>`;
@@ -1643,8 +1660,8 @@ function characterView(g) {
       '',
     )}</div>${!submitted ? `<div class="answer-form">${submitControls('2,000 for the name · 500 for the game')}</div>` : ''}</form>`;
 }
-// GameLoop: the two former music categories are image rounds. Artwork (opening) shows official art and its
-// clue adds a second piece (or a blurred cover); Covers (ending) shows a blurred box cover and its clue sharpens it.
+// GameLoop: Soundtrack (opening) plays a 30-second preview and its clue shows a blurred cover; Covers (ending)
+// shows a blurred box cover and its clue sharpens it.
 // Ranked questions arrive already blurred by the server (`blurred`), so CSS only blurs local rounds.
 function musicView(g) {
   const a = anime(g.questions[g.index]),
@@ -1654,12 +1671,13 @@ function musicView(g) {
     open = hasHint || submitted;
   let stage, clue;
   if (selected === 'opening') {
-    const images = a.opening?.images || [];
-    const cover = open && !images[1] ? a.cover : null;
-    stage = images[0]
-      ? `<div class="image-round artwork-round"><img class="image-round-main" ${fastSrc(images[0], 1280, esc)} decoding="async" alt="Mystery artwork">${open && images[1] ? `<img class="image-round-extra" ${fastSrc(images[1], 1280, esc)} decoding="async" alt="Second artwork clue">` : ''}${cover ? `<figure class="image-round-cover"><img ${fastSrc(cover, 300, esc)} style="${submitted || a.masked ? '' : 'filter:blur(7px)'}" alt="Blurred cover clue"><figcaption>Cover clue</figcaption></figure>` : ''}</div>`
+    // Soundtrack: a 30-second preview; the clue shows a blurred cover. Song and artist appear after answering.
+    const m = a.opening || {};
+    const cover = open ? a.cover : null;
+    stage = m.audio
+      ? `<div class="music-round"><audio controls preload="metadata" controlslist="nodownload" src="${esc(m.audio)}" aria-label="Mystery music"></audio>${submitted && m.song ? `<p class="music-credit">♫ ${esc(m.song)}${m.artist ? ` · ${esc(m.artist)}` : ''}</p>` : ''}${cover ? `<figure class="image-round-cover"><img ${fastSrc(cover, 300, esc)} style="${submitted || a.masked ? '' : 'filter:blur(7px)'}" alt="Blurred cover clue"><figcaption>Cover clue</figcaption></figure>` : ''}</div>`
       : `<p class="media-error">${t('game.track.none')}</p>`;
-    clue = hasHint ? hintLabel('Artwork clue', 'Used', 'used') : hintLabel('Artwork clue', submitted ? 'Not used' : 'Costs 2,500');
+    clue = hasHint ? hintLabel('Cover clue', 'Used', 'used') : hintLabel('Cover clue', submitted ? 'Not used' : 'Costs 2,500');
   } else {
     const src = a.ending?.image;
     const blur = submitted || a.ending?.blurred ? 0 : COVER_BLUR[hasHint ? 1 : 0];
@@ -1673,7 +1691,7 @@ function musicView(g) {
     : `<div class="hint-buttons">${button('hint:1', clue, hasHint ? 'unlocked' : '', submitted || hasHint ? 'disabled' : '')}</div>`;
   return `${stage}${hints}${!submitted ? `<form class="answer-form" data-form="anime"><div class="form-line">${field('answer', 'Which game is this?')}<button class="btn" type="submit">${t('game.answer.check')}</button></div><div class="form-actions"><span class="subtle">${fmt(roundScore(selected, {correct: true, hints: g.hints.length}))} points available</span>${button('giveup', 'Give up', 'btn ghost small')}</div></form>` : ''}`;
 }
-const ANIDLE_MILESTONES = {13: 'Cover', 18: 'Summary', 22: 'Final clue'};
+const ANIDLE_MILESTONES = {8: 'Developer', 13: 'Cover', 18: 'Summary', 22: 'Final clue'};
 function anidleTrack(g) {
   const next = clueTarget(g.attempt),
     caption = g.done
@@ -1717,7 +1735,7 @@ function anidleGuessRow(guess, target) {
     r = compareAnime(a, target),
     arrow = (sign) => (sign > 0 ? '▲' : sign < 0 ? '▼' : ''),
     dir = (sign, up, down) => (sign > 0 ? `target is ${up}` : sign < 0 ? `target is ${down}` : 'exact match');
-  return `<tr class="anidle-row ${sameSeries(a, target) ? 'is-correct' : ''}"><th scope="row"><span class="guess-no">#${guess.attempt}</span>${titleMarkup(a)}</th><td>${anidleCellLabel('year')}${anidlePill(a.year ?? '—', r.year === 0 ? 'hit' : 'miss', arrow(r.year), dir(r.year, 'later', 'earlier'))}</td><td>${anidleCellLabel('studio')}${anidlePill(esc(a.studio || '—'), r.studio ? 'hit' : 'miss')}</td><td>${anidleCellLabel('source')}${anidlePill(esc(a.source || '—'), r.source ? 'hit' : 'miss')}</td><td>${anidleCellLabel('rating')}${r.score === null ? anidlePill(a.score ?? '—', 'unknown') : anidlePill(a.score, r.score === 0 ? 'hit' : 'miss', arrow(r.score), dir(r.score, 'higher', 'lower'))}<small class="score-source">${esc(a.scoreSource || 'IGDB')}</small></td><td>${anidleCellLabel('genres')}${anidleChipList(r.genres.map((t) => [t.value, t.match ? 'hit' : 'miss']))}</td><td>${anidleCellLabel('tags')}${anidleChipList(r.tags.map((t) => [t.value, t.match === 'primary' ? 'hit' : t.match === 'secondary' ? 'near' : 'miss']))}</td></tr>`;
+  return `<tr class="anidle-row ${sameSeries(a, target) ? 'is-correct' : ''}"><th scope="row"><span class="guess-no">#${guess.attempt}</span>${titleMarkup(a)}</th><td>${anidleCellLabel('year')}${anidlePill(a.year ?? '—', r.year === 0 ? 'hit' : 'miss', arrow(r.year), dir(r.year, 'later', 'earlier'))}</td><td>${anidleCellLabel('studio')}${anidlePill(esc(a.studio || '—'), r.studio ? 'hit' : 'miss')}</td><td>${anidleCellLabel('source')}${anidlePill(esc(a.source || '—'), r.source ? 'hit' : 'miss')}</td><td>${anidleCellLabel('rating')}${r.score === null ? anidlePill(a.score ?? '—', 'unknown') : anidlePill(a.score, r.score === 0 ? 'hit' : 'miss', arrow(r.score), dir(r.score, 'higher', 'lower'))}<small class="score-source">${esc(a.scoreSource || 'IGDB')}</small></td><td>${anidleCellLabel('platforms')}${anidleChipList((r.platforms || []).map((t) => [t.value, t.match ? 'hit' : 'miss']))}</td><td>${anidleCellLabel('genres')}${anidleChipList(r.genres.map((t) => [t.value, t.match ? 'hit' : 'miss']))}</td><td>${anidleCellLabel('tags')}${anidleChipList(r.tags.map((t) => [t.value, t.match === 'primary' ? 'hit' : t.match === 'secondary' ? 'near' : 'miss']))}</td></tr>`;
 }
 function anidleView(g) {
   const hardcore = challengeUI.hardcore();
@@ -1728,11 +1746,11 @@ function anidleView(g) {
     ? ''
     : `<form class="answer-form anidle-form" data-form="anidle"><div class="form-line">${field('answer', 'Which game is it?')}<button type="submit" class="btn">${t('game.guess.button')}</button></div><div class="form-actions">${!hardcore && g.attempt > 3 && clueTarget(g.attempt) ? button('skip-anidle', `Skip to ${g.attempt < 13 ? 'first' : g.attempt < 18 ? 'next' : 'last'} clue <small>guess ${clueTarget(g.attempt)}</small>`, 'btn secondary small') : '<span></span>'}${button('giveup', 'Give up', 'btn ghost small')}</div></form>`;
   if (!g.guesses.length)
-    return `${track}${!hardcore && g.attempt >= 13 ? anidleClues(g, target) : ''}${form}<p class="anidle-empty">${t('anidle.intro')}</p>`;
-  const head = ['anime', 'year', 'studio', 'source', 'rating', 'genres', 'tags']
+    return `${track}${!hardcore && g.attempt >= 8 ? anidleClues(g, target) : ''}${form}<p class="anidle-empty">${t('anidle.intro')}</p>`;
+  const head = ['anime', 'year', 'studio', 'source', 'rating', 'platforms', 'genres', 'tags']
     .map((key) => `<th scope="col">${t('anidle.column.' + key)}</th>`)
     .join('');
-  return `${track}${!hardcore && g.attempt >= 13 ? anidleClues(g, target) : ''}${form}<div class="anidle-table-head"><div class="anidle-legend" aria-label="Colour key"><span><i class="is-hit"></i>${t('anidle.match')}</span><span><i class="is-near"></i>${t('anidle.close')}</span><span><i class="is-miss"></i>${t('anidle.no.match')}</span><span>▲ later · higher&nbsp;&nbsp;▼ earlier · lower</span></div><div class="summary-toggle"><button type="button" data-action="toggle-summary" role="switch" aria-checked="${state.showSummary !== false}" aria-controls="anidle-summary">${t('anidle.known')} <span class="switch ${state.showSummary !== false ? 'on' : ''}"></span></button></div></div><div class="anidle-table-wrap"><table class="anidle-table" role="table"><caption class="sr-only">Your guesses compared with the target game</caption><thead><tr>${head}</tr></thead>${anidleSummaryView(g, target)}<tbody>${[
+  return `${track}${!hardcore && g.attempt >= 8 ? anidleClues(g, target) : ''}${form}<div class="anidle-table-head"><div class="anidle-legend" aria-label="Colour key"><span><i class="is-hit"></i>${t('anidle.match')}</span><span><i class="is-near"></i>${t('anidle.close')}</span><span><i class="is-miss"></i>${t('anidle.no.match')}</span><span>▲ later · higher&nbsp;&nbsp;▼ earlier · lower</span></div><div class="summary-toggle"><button type="button" data-action="toggle-summary" role="switch" aria-checked="${state.showSummary !== false}" aria-controls="anidle-summary">${t('anidle.known')} <span class="switch ${state.showSummary !== false ? 'on' : ''}"></span></button></div></div><div class="anidle-table-wrap"><table class="anidle-table" role="table"><caption class="sr-only">Your guesses compared with the target game</caption><thead><tr>${head}</tr></thead>${anidleSummaryView(g, target)}<tbody>${[
     ...g.guesses,
   ]
     .reverse()
@@ -1755,11 +1773,30 @@ function nextCategoryButton(cls = 'btn') {
     ? button('play:' + next.id, `Next: ${next.name} →`, cls)
     : button('home', state.mode === 'daily' ? 'See your daily result →' : 'See your round result →', cls);
 }
+// "Wrong picture?" under every answered question opens a bug report that names the question and its media.
+function reportQuestion() {
+  const s = session(),
+    g = s.games[selected];
+  if (!g) return;
+  const index = Math.min(g.index, g.questions.length - 1),
+    q = g.questions[index],
+    entries = (Array.isArray(q) ? q : [q]).map((id) => anime(id)).filter(Boolean),
+    names = selected === 'character' ? entries.map((a, i) => questionCharacter(g, i, index).character || '?') : entries.map(libraryTitle),
+    shown = [...app.querySelectorAll('.game-panel img')].map((img) => img.currentSrc || img.src).filter((src) => src && !src.startsWith('data:')),
+    category = selected === ZOOM.id ? CATEGORIES[0].name : cat(selected)?.name || 'General';
+  bugReport.report({
+    title: `Wrong picture: ${names.join(', ')}`.slice(0, 120),
+    category: BUG_CATEGORIES.includes(category) ? category : 'General',
+    steps: [`Mode: ${state.mode}, category: ${category}, question ${index + 1}.`, `Entries: ${entries.map((a) => a.id).join(', ')}`, ...(selected === 'character' ? [`Characters: ${(g.characterRefs?.[index] || []).join(', ')}`] : []), `Pictures: ${shown.slice(0, 6).join(' ')}`].join('\n').slice(0, 3000),
+    expected: 'A picture that belongs to this answer.',
+    actual: '',
+  });
+}
 function resultView(g) {
   const score = g.scores[g.index],
     a = selected === 'character' ? null : anime(g.questions[g.index]),
     answer = g.answers[g.index];
-  return `<div class="result ${score === 0 ? 'wrong' : ''}" role="status"><strong>${t(score === 0 ? 'game.question.done' : 'game.good')}</strong><div class="result-score">${fmt(score)} points</div>${a ? `<p>The answer: <strong>${titleMarkup(a)}</strong></p>` : ''}${answer?.value ? `<p class="subtle">Your answer: ${esc(answer.value)}</p>` : ''}${questionDailyStats(selected, g.index, g.guesses.length)}${g.done ? `<p style="margin-top:8px">Category complete: ${fmt(g.scores.reduce((a, b) => a + b, 0))} / ${fmt(cat(selected).max)} points.</p><div class="result-actions">${button('show-overview', 'Overview')}${isLoop() ? button('loop-next', '⟳ Next loop round', 'btn ghost') : nextCategoryButton('btn ghost')}</div>` : button('continue', 'Next question')}</div>`;
+  return `<div class="result ${score === 0 ? 'wrong' : ''}" role="status"><strong>${t(score === 0 ? 'game.question.done' : 'game.good')}</strong><div class="result-score">${fmt(score)} points</div>${a ? `<p>The answer: <strong>${titleMarkup(a)}</strong></p>` : ''}${answer?.value ? `<p class="subtle">Your answer: ${esc(answer.value)}</p>` : ''}${questionDailyStats(selected, g.index, g.guesses.length)}${g.done ? `<p style="margin-top:8px">Category complete: ${fmt(g.scores.reduce((a, b) => a + b, 0))} / ${fmt(cat(selected).max)} points.</p><div class="result-actions">${button('show-overview', 'Overview')}${isLoop() ? button('loop-next', '⟳ Next loop round', 'btn ghost') : nextCategoryButton('btn ghost')}</div>` : button('continue', 'Next question')}${button('report-question', '⚑ Wrong picture?', 'link-button report-question')}</div>`;
 }
 function statsView() {
   return statistics.view();
@@ -1812,7 +1849,7 @@ function libraryCard(a) {
 }
 function libraryDetailView(a) {
   if (!a) return '';
-  return `<div class="pool-detail-backdrop" data-action="library-close"></div><section class="pool-detail" role="dialog" aria-modal="true" aria-labelledby="pool-detail-title"><div class="pool-detail-hero">${a.cover ? `<img class="pool-detail-blur" ${fastSrc(a.cover, 300, esc)} alt="">` : ''}<div class="pool-detail-cover">${a.cover ? `<img ${fastSrc(a.cover, 300, esc)} alt="Cover">` : '<span class="cover-placeholder">▧</span>'}</div><div class="pool-detail-head"><span class="mode-label">${esc([a.year, a.source].filter(Boolean).join(' · '))}</span><h2 id="pool-detail-title">${titleMarkup(a)}</h2><p class="subtle">${esc(a.studio || 'Unknown studio')}${a.score ? ` · ★ ${Number(a.score).toFixed(2)}` : ''}</p><div class="pool-genres">${(a.genres || []).map((g) => `<span>${esc(g)}</span>`).join('')}</div></div>${button('library-close', '✕', 'pool-detail-close', 'aria-label="Close details"')}</div><div class="pool-detail-body">${a.hasSynopsis || a.synopsis ? `<p class="synopsis-clue library-synopsis" data-synopsis-id="${esc(a.id)}">${esc(synopsisText(a))}</p>` : ''}${a.screenshots?.length ? `<h3>Scenes</h3><div class="pool-scenes">${a.screenshots.map((src) => `<img loading="lazy" decoding="async" ${fastSrc(src, 480, esc)} alt="Scene from ${esc(libraryTitle(a))}">`).join('')}</div>` : ''}${
+  return `<div class="pool-detail-backdrop" data-action="library-close"></div><section class="pool-detail" role="dialog" aria-modal="true" aria-labelledby="pool-detail-title"><div class="pool-detail-hero">${a.cover ? `<img class="pool-detail-blur" ${fastSrc(a.cover, 300, esc)} alt="">` : ''}<div class="pool-detail-cover">${a.cover ? `<img ${fastSrc(a.cover, 300, esc)} alt="Cover">` : '<span class="cover-placeholder">▧</span>'}</div><div class="pool-detail-head"><span class="mode-label">${esc([a.year, a.source].filter(Boolean).join(' · '))}</span><h2 id="pool-detail-title">${titleMarkup(a)}</h2><p class="subtle">${esc(a.studio || 'Unknown studio')}${a.score ? ` · ★ ${Number(a.score).toFixed(2)}` : ''}</p><div class="pool-genres">${(a.genres || []).map((g) => `<span>${esc(g)}</span>`).join('')}</div></div>${button('library-close', '✕', 'pool-detail-close', 'aria-label="Close details"')}</div><div class="pool-detail-body">${a.hasSynopsis || a.synopsis ? `<p class="synopsis-clue library-synopsis" data-synopsis-id="${esc(a.id)}">${esc(synopsisText(a))}</p>` : ''}${a.screenshots?.length ? `<h3>Scenes</h3><div class="pool-scenes">${a.screenshots.map((src) => `<img loading="lazy" decoding="async" ${fastSrc(src, 480, esc)} alt="Scene from ${esc(libraryTitle(a))}">`).join('')}</div>` : ''}${a.opening?.song ? `<p class="pool-music-credit">♫ ${esc(a.opening.song)}${a.opening.artist ? ` · ${esc(a.opening.artist)}` : ''}</p>` : ''}${
     a.characters?.length
       ? `<h3>Characters</h3><div class="pool-characters">${a.characters
           .slice(0, 12)
@@ -1835,13 +1872,45 @@ function libraryView() {
   const pageButtons = [...new Set([1, libraryPage - 1, libraryPage, libraryPage + 1, pages])]
     .filter((n) => n >= 1 && n <= pages)
     .sort((a, b) => a - b);
-  return `<section class="pool-heading"><div><span class="mode-label">Media pool</span><h1>${t('library.title')}</h1><p>Browse the screenshots, characters, artwork and covers behind your rounds. Heads-up: this page shows answers.</p></div><div class="pool-totals"><div><strong>${fmt(pack.anime.length)}</strong><span>games</span></div><div><strong>${fmt(sum(counts.screenshot))}</strong><span>screenshot sets</span></div><div><strong>${fmt(sum(counts.character))}</strong><span>characters</span></div><div><strong>${fmt(sum(counts.opening) + sum(counts.ending))}</strong><span>art &amp; covers</span></div></div></section><div class="pool-toolbar"><div class="pool-search-field"><span aria-hidden="true">⌕</span><input id="library-search" type="search" value="${esc(libraryQuery)}" placeholder="Search a title, alias or character" autocomplete="off" aria-label="Search games or characters"></div><label class="pool-select"><span>${t('pool.genre')}</span><select id="library-genre"><option value="all">${t('pool.genre.all')}</option>${libraryGenres()
+  return `<section class="pool-heading"><div><span class="mode-label">Media pool</span><h1>${t('library.title')}</h1><p>Browse the screenshots, characters, soundtracks and covers behind your rounds. Heads-up: this page shows answers.</p></div><div class="pool-totals"><div><strong>${fmt(pack.anime.length)}</strong><span>games</span></div><div><strong>${fmt(sum(counts.screenshot))}</strong><span>screenshot sets</span></div><div><strong>${fmt(sum(counts.character))}</strong><span>characters</span></div><div><strong>${fmt(sum(counts.opening) + sum(counts.ending))}</strong><span>art &amp; covers</span></div></div></section><div class="pool-toolbar"><div class="pool-search-field"><span aria-hidden="true">⌕</span><input id="library-search" type="search" value="${esc(libraryQuery)}" placeholder="Search a title, alias or character" autocomplete="off" aria-label="Search games or characters"></div><label class="pool-select"><span>${t('pool.genre')}</span><select id="library-genre"><option value="all">${t('pool.genre.all')}</option>${libraryGenres()
     .map((g) => `<option value="${esc(g)}" ${libraryGenre === g ? 'selected' : ''}>${esc(g)}</option>`)
     .join(
       '',
     )}</select></label><label class="pool-select"><span>${t('pool.sort')}</span><select id="library-sort">${LIBRARY_SORTS.map(([id, label]) => `<option value="${id}" ${librarySort === id ? 'selected' : ''}>${label}</option>`).join('')}</select></label></div><div class="pool-chips" role="group" aria-label="Category">${[['all', 'All', ''], ...CATEGORIES.map((c) => [c.id, c.name, catIcon(c.id)])].map(([id, label, icon]) => button('library-cat:' + id, `${icon ? `<span aria-hidden="true">${icon}</span> ` : ''}${label}`, 'pool-chip' + (libraryCategory === id ? ' selected' : ''), `aria-pressed="${libraryCategory === id}"`)).join('')}</div><p class="pool-results-count" id="pool-results">${fmt(filtered.length)} games${pages > 1 ? ` · page ${libraryPage} of ${pages}` : ''}${filteredView ? ` · ${button('clear-library', 'Clear filters', 'link-button')}` : ''}</p><div class="pool-grid">${!visible.length ? `<div class="library-empty" role="status"><h3>${t('pool.no.results')}</h3><p>Try another title or character name, or loosen the filters.</p>${button('clear-library', 'Clear filters', 'btn ghost small')}</div>` : visible.map(libraryCard).join('')}</div>${pages > 1 ? `<nav class="library-pagination" aria-label="Pages">${button('library-page:' + String(libraryPage - 1), '‹', 'btn ghost small', 'aria-label="Previous page" ' + (libraryPage <= 1 ? 'disabled' : ''))}${pageButtons.map((n, i) => `${i && n - pageButtons[i - 1] > 1 ? '<span class="page-gap">…</span>' : ''}${button('library-page:' + n, String(n), 'btn ghost small page-number' + (n === libraryPage ? ' selected' : ''), n === libraryPage ? 'aria-current="page"' : '')}`).join('')}${button('library-page:' + String(libraryPage + 1), '›', 'btn ghost small', 'aria-label="Next page" ' + (libraryPage >= pages ? 'disabled' : ''))}</nav>` : ''}<details class="pool-manage"><summary>Manage media pack · <strong>${esc(pack.name)}</strong></summary><p class="subtle">Export the pool, import your own pack, or go back to the default collection.</p><div class="library-tools">${button('export-pack', 'Export pack', 'btn secondary small')}${button('import-pack', 'Import pack', 'btn ghost small')}${packKey() !== starter.key ? button('restore-pack', 'Restore default pool', 'btn ghost small') : ''}<input type="file" id="import-file" accept="application/json,.json" hidden></div></details>${libraryDetail ? libraryDetailView(anime(libraryDetail)) : ''}`;
 }
+// Franchise progress: every game this browser has answered correctly (title, Gamedle, or a character's own game)
+// counts towards its franchise; the account page shows how many games of each franchise you have recognised.
+function noteRecognized(s) {
+  if (!s?.games) return;
+  const seen = new Set(state.recognized || []),
+    before = seen.size;
+  for (const [id, g] of Object.entries(s.games))
+    (g.answers || []).forEach((answer, i) => {
+      const q = g.questions?.[i];
+      if (id === 'character') (answer?.entries || []).forEach((e, j) => e?.anime === 1 || e?.anime === true ? seen.add(q?.[j]) : null);
+      else if (answer?.correct && typeof q === 'string') seen.add(q);
+    });
+  if (seen.size !== before) state.recognized = [...seen].filter((x) => typeof x === 'string').slice(-5000);
+}
+function franchiseProgressView() {
+  const known = new Set(state.recognized || []);
+  const groups = new Map();
+  for (const a of pack.anime) {
+    if (!a.franchise) continue;
+    const g = groups.get(a.franchise) || {name: a.franchise, total: 0, known: 0};
+    g.total++;
+    if (known.has(a.id)) g.known++;
+    groups.set(a.franchise, g);
+  }
+  const rows = [...groups.values()].filter((g) => g.known && g.total >= 3).sort((a, b) => b.known / b.total - a.known / a.total || b.total - a.total).slice(0, 12);
+  return `<section class="panel account-settings franchise-progress"><h2>Franchise progress</h2><p class="subtle">Games you recognised, by franchise. Every correct title, Gamedle win or character game counts.</p>${
+    rows.length
+      ? `<ul>${rows.map((g) => `<li><span>${esc(g.name)}</span><strong>${g.known} / ${g.total}</strong><i style="--p:${Math.round((100 * g.known) / g.total)}%"></i></li>`).join('')}</ul>`
+      : '<p>Answer a game from a series correctly and it shows up here.</p>'
+  }</section>`;
+}
 function render() {
+  noteRecognized(session());
   if (selected === ZOOM.id && !loopCategoryAvailable(ZOOM.id)) selected = state.loopCategory = 'screenshot';
   const look = currentUser?.appearance;
   if (look && look !== adoptedLook) {
@@ -2030,6 +2099,8 @@ function warmMedia() {
     /* preloading is best effort */
   }
 }
+// Admin test mode: a throwaway copy of the progress; see persist() and the 'admin-test-mode' action.
+let testMode = null;
 let lastRouteURL = '',
   helpRoute = false;
 function go(newView, {historyMode = 'push'} = {}) {
@@ -2081,9 +2152,9 @@ function confirmDialog(title, body, action, label) {
 const CATEGORY_RULES = {
   "screenshot": "Three questions worth 10,000 points each. Every clue shows another screenshot and costs 2,500 points. Each question has three real screenshots, chosen at random.",
   "character": "Three questions with four characters each. Earn 2,000 points for each name and 500 for their game, or 250 for another game the character also appears in (marked ½). Partial answers count.",
-  "opening": "Three questions worth 5,000 points each. You see official or concept art without the title. Its clue (2,500 points) adds a second artwork, or a blurred cover when there is none.",
+  "opening": "Three questions worth 5,000 points each. You hear a 30-second piece of the soundtrack. Its clue (2,500 points) shows a blurred cover.",
   "ending": "Three questions worth 5,000 points each. You see a blurred box cover. Its clue (2,500 points) makes it sharper.",
-  "anidle": "Earn 10,000 points on guesses 1–3, then lose 500 per guess, including skips. You have 22 guesses, with 500 points available on the last. Cover clue at guess 13, synopsis at 18, most popular character at 22. Green means a match and amber a related tag. Arrows show whether the target year or rating is higher or lower; missing values appear as —. The summary combines everything your guesses revealed.",
+  "anidle": "Earn 10,000 points on guesses 1–3, then lose 500 per guess, including skips. You have 22 guesses, with 500 points available on the last. Developer at guess 8, cover at 13, synopsis at 18, most popular character at 22. Green means a match and amber a related tag. Arrows show whether the target year or rating is higher or lower; missing values appear as —. The summary combines everything your guesses revealed.",
   "zoom": "Three zoomed-in screenshots worth 10,000 points each. Each clue zooms out and costs 2,500 points; the third shows the whole screenshot."
 };
 const helpModeText = () =>
@@ -2189,6 +2260,26 @@ async function handleAction(action) {
     return;
   }
   if (bugReport.action(action)) return;
+  if (action === 'admin-test-mode') {
+    if (!currentUser?.isAdmin) return;
+    if (testMode) {
+      // Back to the real progress exactly as it was before testing.
+      state = testMode.backup;
+      testMode = null;
+      toast('Test mode off. Your real progress is back; nothing from the test was saved.');
+    } else {
+      persist();
+      testMode = {backup: structuredClone(state)};
+      toast('Test mode on: play freely. Nothing is saved or counted until you turn it off.');
+    }
+    selected = null;
+    go('home');
+    return;
+  }
+  if (action === 'report-question') {
+    reportQuestion();
+    return;
+  }
   if (action === 'theme-picker') {
     await appearance.action('appearance:tab:themes');
     await appearance.action('appearance');

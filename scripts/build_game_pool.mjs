@@ -10,7 +10,6 @@
 import {mkdir, readFile, writeFile, rm} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {maskTitle} from '../core.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const cacheDir = path.join(root, '.runtime/pool-build');
@@ -239,8 +238,7 @@ const anime = selected.map((g, i) => {
     difficulty: {screenshot: level, anidle: level},
     synopsis: clean(g.summary),
     characters: cast,
-    // Gamedle's last clue: the best-known character, or the masked title when IGDB has no characters.
-    popularCharacter: cast[0]?.name || maskTitle(title),
+    popularCharacter: cast[0]?.name, // games without a portrait get a name from scripts/fill_popular.mjs, never the masked title
     clueSource: g.url || 'https://www.igdb.com/',
   };
   const members = seriesMembers.get(seriesKey(g)) || [];

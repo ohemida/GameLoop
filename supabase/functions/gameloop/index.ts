@@ -245,7 +245,7 @@ Deno.serve(async (request) => {
           'General',
           'Screenshots',
           'Characters',
-          'Artwork',
+          'Soundtrack',
           'Covers',
           'Gamedle',
           'Multiplayer',

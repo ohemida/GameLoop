@@ -15,7 +15,7 @@ ITEMS = (
     ('galaxy', 'Warp zone', 10000, 'frame'),
     ('title-rookie', 'Player One', 0, 'title'),
     ('title-sleuth', 'Screenshot Sleuth', 350, 'title'),
-    ('title-oracle', 'Artwork Ace', 500, 'title'),
+    ('title-oracle', 'Soundtrack Sage', 500, 'title'),
     ('title-otaku', 'Certified Gamer', 1200, 'title'),
     ('title-sensei', 'Speedrunner', 2800, 'title'),
     ('title-legend', 'Loop Legend', 6500, 'title'),

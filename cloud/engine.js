@@ -66,7 +66,7 @@ export const COSMETICS = [
   ...[
     ['title-rookie', 'Player One', 0],
     ['title-sleuth', 'Screenshot Sleuth', 350],
-    ['title-oracle', 'Artwork Ace', 500],
+    ['title-oracle', 'Soundtrack Sage', 500],
     ['title-otaku', 'Certified Gamer', 1200],
     ['title-sensei', 'Speedrunner', 2800],
     ['title-legend', 'Loop Legend', 6500],
@@ -389,7 +389,7 @@ export function dailyAction(session, category, data, pack) {
   }
   if (action === 'skip') {
     check(category === 'anidle' && g.attempt > 3 && g.attempt < 22, 'No clue can be skipped to right now.');
-    g.attempt = [13, 18, 22].find((n) => n > g.attempt);
+    g.attempt = [8, 13, 18, 22].find((n) => n > g.attempt);
     return;
   }
   if (action === 'answer' || action === 'giveup') {
@@ -494,7 +494,7 @@ export function roomAction(room, userId, data, pack) {
         g.hints.push(n);
       } else if (action === 'skip') {
         check(category === 'anidle' && g.attempt > 3 && g.attempt < 22, 'No clue can be skipped to right now.');
-        g.attempt = [13, 18, 22].find((n) => n > g.attempt);
+        g.attempt = [8, 13, 18, 22].find((n) => n > g.attempt);
       } else if (['answer', 'giveup'].includes(action)) answerRoom(g, category, index, data, pack, action === 'giveup');
       else throw new GameError('Unknown room action.');
     }

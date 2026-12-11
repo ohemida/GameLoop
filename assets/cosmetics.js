@@ -40,7 +40,7 @@ export const COSMETIC_ITEMS = [
     price: 350,
     description: 'One frame is all it takes.',
   },
-  {id: 'title-oracle', type: 'title', name: 'Artwork Ace', price: 500, description: 'Knows the game from its concept art.'},
+  {id: 'title-oracle', type: 'title', name: 'Soundtrack Sage', price: 500, description: 'Knows a game by its first few notes.'},
   {
     id: 'title-otaku',
     type: 'title',

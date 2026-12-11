@@ -12043,3 +12043,131 @@ dialog.scene-dialog .dialog-head {
   background-position: 0 0, center !important;
   background-repeat: no-repeat !important;
 }
+
+/* Friend profiles: the avatar and name on a friend card open a profile dialog; its picture opens full size. */
+.friend-profile-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-align: inherit;
+}
+.friend-profile-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+.friend-name-link:hover .player-name {
+  text-decoration: underline;
+}
+.friend-profile {
+  border-radius: 14px;
+  padding: 18px;
+  min-width: min(440px, 80vw);
+}
+.friend-profile-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.friend-profile .friend-profile-avatar {
+  --avatar-size: 96px;
+  font-size: 2.2rem;
+}
+.friend-profile-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.friend-profile-stats div {
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.35);
+}
+.friend-profile-stats span {
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+.friend-picture-full img {
+  display: block;
+  max-width: min(512px, 80vw);
+  max-height: 70vh;
+  margin: 0 auto 12px;
+  border-radius: 12px;
+}
+
+/* GameLoop's Gamedle has eight columns: Platforms sits between Rating and Genres. */
+.anidle-table th:nth-child(1) { width: 15%; }
+.anidle-table th:nth-child(2) { width: 9%; }
+.anidle-table th:nth-child(3) { width: 12%; }
+.anidle-table th:nth-child(4) { width: 11%; }
+.anidle-table th:nth-child(5) { width: 8%; }
+.anidle-table th:nth-child(6) { width: 13%; }
+.anidle-table th:nth-child(7) { width: 14%; }
+.anidle-table th:nth-child(8) { width: 18%; }
+@media (max-width: 600px) {
+  .anidle-table { min-width: 960px; }
+  .anidle-table th:nth-child(1) { width: 150px; }
+}
+
+.result .report-question {
+  display: block;
+  margin-top: 10px;
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+
+.franchise-progress ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.franchise-progress li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 10px;
+}
+.franchise-progress li i {
+  grid-column: 1 / -1;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--accent, #7dd87d) var(--p), rgba(255, 255, 255, 0.12) var(--p));
+}
+
+/* Soundtrack / theme song rounds */
+.music-round {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 28px 12px;
+}
+.music-round audio {
+  width: min(520px, 100%);
+}
+.music-credit,
+.pool-music-credit {
+  font-weight: 600;
+}
+
+.clue-cover.locked {
+  display: grid;
+  place-items: center;
+  min-height: 120px;
+  border: 1px dashed currentColor;
+  border-radius: 10px;
+  opacity: 0.6;
+  text-align: center;
+  padding: 8px;
+}
+
+.toolbar-chip.test-mode-chip {
+  border-color: #e8c77a;
+  color: #e8c77a;
+}

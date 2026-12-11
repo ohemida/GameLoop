@@ -257,7 +257,7 @@ class Daily:
         elif action == 'skip':
             if category != 'anidle' or not 3 < game['attempt'] < 22:
                 raise APIError('No clue can be skipped to right now.')
-            game['attempt'] = next(attempt for attempt in (13, 18, 22) if attempt > game['attempt'])
+            game['attempt'] = next(attempt for attempt in (8, 13, 18, 22) if attempt > game['attempt'])
         elif action in {'answer', 'giveup'}:
             self.rooms.answer(game, category, index, data, action == 'giveup')
         else:

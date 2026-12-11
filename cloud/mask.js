@@ -75,14 +75,11 @@ export function maskGame(game, category, context) {
       out.screenshots = [];
       if (near) out.screenshots[frame] = image(entry.screenshots[frame], salt, {crop: [x, y, scale]});
     } else if (category === 'opening') {
-      // Artwork: the first official artwork; the clue adds a second one (or a blurred cover when there is none).
-      const images = entry.opening?.images || [];
-      if (near && images[0]) {
-        out.opening = {images: [image(images[0], salt, {w: 1280})]};
-        if (active && game.hints.length) {
-          if (images[1]) out.opening.images.push(image(images[1], salt, {w: 1280}));
-          else out.cover = image(entry.cover, salt, {w: 300, blur: 7});
-        }
+      // Soundtrack: the 30-second preview streams through this function, so its address names no game and cannot be
+      // looked up in the browser pool; the clue adds a blurred cover.
+      if (near && entry.opening?.audio) {
+        out.opening = {audio: image(entry.opening.audio, salt, {raw: true})};
+        if (active && game.hints.length) out.cover = image(entry.cover, salt, {w: 300, blur: 7});
       }
     } else if (category === 'ending') {
       // Covers: the box cover arrives already blurred by the server; the clue only lowers the blur.
@@ -99,6 +96,7 @@ export function maskGame(game, category, context) {
           .filter(Boolean)
           .map((guess) => [guess.id, compareAnime(guess, entry)]),
       );
+      out.developer = attempt >= 8 ? entry.studio || 'Unknown developer' : '';
       out.cover = attempt >= 13 ? image(entry.cover, salt, {w: 200, blur: 8}) : null;
       out.synopsis = attempt >= 18 ? entry.synopsis || 'No synopsis available.' : '';
       out.popularCharacter = attempt >= 22 ? entry.popularCharacter || '' : '';

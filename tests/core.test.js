@@ -87,6 +87,8 @@ test('Gamedle skip penalties survive serialization', () => {
   assert.equal(skipGamedle(s), false);
   s.games.anidle.attempt = 4;
   skipGamedle(s);
+  assert.equal(s.games.anidle.attempt, 8);
+  skipGamedle(s);
   assert.equal(s.games.anidle.attempt, 13);
   const loaded = JSON.parse(JSON.stringify(s));
   assert.equal(roundScore('anidle', {correct: true, attempt: loaded.games.anidle.attempt}), 5000);
@@ -131,10 +133,10 @@ test('Invalid IDs and score ranges are rejected', () => {
 });
 
 const realPack = JSON.parse(readFileSync(new URL('../data/pool.json', import.meta.url)));
-test('Game pool validates and its Artwork and Covers rounds use IGDB images', () => {
+test('Game pool validates; Soundtrack uses iTunes previews and Covers IGDB images', () => {
   validatePack(realPack);
   for (const a of realPack.anime) {
-    for (const src of a.opening?.images || []) assert.match(src, /^https:\/\/images\.igdb\.com\/.+\.jpg$/);
+    if (a.opening) assert.match(a.opening.audio, /^https:\/\/audio-ssl\.itunes\.apple\.com\//);
     assert.match(a.ending.image, /^https:\/\/images\.igdb\.com\/.+\.jpg$/);
   }
 });

@@ -19,12 +19,12 @@ export const CATEGORIES = [
   },
   {
     id: 'opening',
-    name: 'Artwork',
+    name: 'Soundtrack',
     verb: 'Guess the game',
-    icon: '✎',
+    icon: '♫',
     max: 15000,
     rounds: 3,
-    description: 'Official art and concept art. Which game is it from?',
+    description: 'A piece of the soundtrack. Which game is it from?',
   },
   {
     id: 'ending',
@@ -156,7 +156,8 @@ export function eligible(entry, category) {
   if (category === 'screenshot' || category === 'zoom') return Boolean(entry.screenshots?.length);
   if (category === 'character') return Boolean(entry.characters?.length || (entry.characterImage && entry.character));
   // GameLoop: Artwork (opening) shows official art, Covers (ending) a blurred box cover.
-  if (category === 'opening') return Boolean(entry.opening?.images?.length);
+  // Soundtrack: a 30-second music preview.
+  if (category === 'opening') return Boolean(entry.opening?.audio);
   if (category === 'ending') return Boolean(entry.ending?.image);
   return (
     Number.isFinite(entry.year) &&
@@ -350,6 +351,7 @@ function unknownComparison(guess) {
     source: false,
     score: null,
     genres: (guess.genres || []).map((value) => ({value, match: false})),
+    platforms: (guess.platforms || []).map((value) => ({value, match: false})),
     tags: (guess.tags || []).map((value) => ({value, match: 'none'})),
   };
 }
@@ -366,6 +368,8 @@ export function compareAnime(guess, target) {
         ? Math.sign(Math.round(target.score * 100) - Math.round(guess.score * 100))
         : null,
     genres: guess.genres.map((value) => ({value, match: target.genres.includes(value)})),
+    // GameLoop: the families a game came out on (PC, PlayStation, Xbox, Nintendo …).
+    platforms: (guess.platforms || []).map((value) => ({value, match: (target.platforms || []).includes(value)})),
     tags: guess.tags.map((value) => ({
       value,
       match: target.tags.includes(value) ? 'primary' : (target.secondary || []).includes(value) ? 'secondary' : 'none',
@@ -373,7 +377,8 @@ export function compareAnime(guess, target) {
   };
 }
 export function clueTarget(attempt) {
-  return attempt < 13 ? 13 : attempt < 18 ? 18 : attempt < 22 ? 22 : null;
+  // GameLoop: developer at guess 8, cover at 13, summary at 18, best-known character at 22.
+  return attempt < 8 ? 8 : attempt < 13 ? 13 : attempt < 18 ? 18 : attempt < 22 ? 22 : null;
 }
 export function skipGamedle(session) {
   const g = session.games.anidle;
@@ -391,6 +396,7 @@ export function summarizeGamedle(guesses, entries, target, byId = new Map(entrie
     studios: [],
     sources: [],
     genres: [],
+    platforms: [],
     tags: [],
   };
   const add = (key, value) => {
@@ -412,6 +418,7 @@ export function summarizeGamedle(guesses, entries, target, byId = new Map(entrie
     if (c.studio) add('studios', a.studio);
     if (c.source) add('sources', a.source);
     c.genres.filter((t) => t.match).forEach((t) => add('genres', t.value));
+    (c.platforms || []).filter((t) => t.match).forEach((t) => add('platforms', t.value));
     for (const tag of c.tags.filter((t) => t.match !== 'none')) {
       const existing = summary.tags.find((t) => t.value === tag.value);
       if (!existing) summary.tags.push(tag);

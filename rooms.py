@@ -191,7 +191,7 @@ class Rooms:
                     game['hints'].append(number)
                 elif action=='skip':
                     if category!='anidle' or game['attempt']<=3 or game['attempt']>=22:raise APIError('No clue can be skipped to right now.')
-                    game['attempt']=next(n for n in [13,18,22] if n>game['attempt'])
+                    game['attempt']=next(n for n in [8,13,18,22] if n>game['attempt'])
                 elif action in {'answer','giveup'}:self.answer(game,category,index,data,action=='giveup')
                 else:raise APIError('Unknown room action.')
             self.save(db,room);return {'room':self.public(room,members,user)}
