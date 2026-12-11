@@ -44,8 +44,7 @@ import {
   animeIndex,
   canonicalAnimeId,
   sessionCategories,
-  sessionMax,
-} from '../core.js';
+  sessionMax, eligible} from '../core.js';
 import {addZoomGame} from '../assets/zoom.js';
 import {maskSession} from './mask.js';
 import {mediaResponse, sealMediaLinks} from './media.js';
@@ -209,6 +208,8 @@ export class CloudService {
       sessionCategories(session).every((c) => {
         const g = session.games[c.id];
         if (!g?.questions?.flat().every((id) => this.byId.has(id))) return false;
+        // A category whose media changed (Logos became Theme songs) needs questions that still have it.
+        if (c.id !== 'character' && !g.questions.every((id) => eligible(this.byId.get(id), c.id))) return false;
         return (
           c.id !== 'character' ||
           (g.characterRefs || []).every((refs, r) =>
