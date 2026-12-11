@@ -19,4 +19,4 @@ jobs:
             echo "Add the repository secret SUPABASE_ACCESS_TOKEN first." >&2
             exit 1
           fi
-          supabase functions deploy gameloop --project-ref bqcerasojonmbqwbherf --yes
+          supabase functions deploy gameloop --project-ref adxwsbaztwgjzvynobad --yes
