@@ -34,7 +34,6 @@ import {
   recordInfinityAnswer,
 } from './streaks.js';
 import freezeItem from '../assets/streak-freeze.json' with {type: 'json'};
-import {fetchAniList, matchAniListIds} from './my-list.js';
 import {dailyResult, dailyResultPrefix, summarizeDailyResults} from './daily-stats.js';
 import {answerAchievement, grantAchievements, isPerfect, partyWinner, sameQuestions} from './achievements.js';
 import {
@@ -127,7 +126,6 @@ export class CloudService {
     // Public address of this function; wsrv.nl fetches AniList images through it for blurred clues.
     this.publicUrl = options.publicUrl || '';
     this.moderateImage = options.moderateImage || null;
-    this.aniListFetch = options.aniListFetch || fetch;
     this.moderationConfigured = options.moderationConfigured ?? !!this.moderateImage;
     // Owner accounts (by user id, never by username): only they can give or remove administrator access.
     this.owners = new Set((options.owners || []).filter(validId));
@@ -490,39 +488,6 @@ export class CloudService {
     );
     await this.ensureAccount(actor);
     return await this.repo.profile(actor);
-  }
-  async myList(actor, method, data) {
-    const key = 'account:' + actor;
-    const existing = (await this.repo.getRuntime(key))?.value?.myList || [];
-    if (method === 'GET') {
-      this.byId ??= animeIndex(this.pack);
-      return {
-        ids: [...new Set(existing.map((id) => canonicalAnimeId(this.pack, id)).filter((id) => this.byId.has(id)))],
-      };
-    }
-    check(['import', 'clear'].includes(data.action), 'Choose an AniList import action.');
-    const ids =
-      data.action === 'clear'
-        ? []
-        : matchAniListIds(
-            this.pack.anime,
-            await fetchAniList(
-              typeof data.username === 'string' ? data.username.trim() : data.username,
-              this.aniListFetch,
-            ),
-          );
-    return transaction(this.repo, actor, async (tx) => {
-      const account = (await tx.get(key)) || newAccount();
-      check(
-        JSON.stringify(account.myList || []) === JSON.stringify(existing),
-        'The saved list changed in another tab. Try again.',
-        409,
-      );
-      if (ids.length) account.myList = ids;
-      else delete account.myList;
-      await tx.put(key, account, actor);
-      return {ids};
-    });
   }
   async current(actor, user) {
     if (!actor) return {user: null};
@@ -1214,7 +1179,6 @@ export class CloudService {
     if (route === '/api/challenge') return this.challenges.play(actor);
     if (route === '/api/challenge/action') return this.challenges.play(actor, payload);
     if (route === '/api/duel/action') return this.duel(actor, payload);
-    if (route === '/api/my-list') return this.myList(actor, method, payload);
     if (route === '/api/achievements') {
       const account = await this.ensureAccount(actor);
       return {unlocked: account.achievements?.unlocked || {}};

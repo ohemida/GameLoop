@@ -51,6 +51,14 @@ ITEMS = (
     ('gl-effect-rings', 'Ring scatter', 1800, 'effect'),
     ('gl-effect-1up', '1-UP', 2600, 'effect'),
     ('gl-effect-lines', 'Line clear', 3800, 'effect'),
+    ('gl-title-speedrun', 'Any% Runner', 600, 'title'),
+    ('gl-title-pause', 'No Pause Needed', 1100, 'title'),
+    ('gl-title-boss', 'Final Boss', 1800, 'title'),
+    ('gl-title-gg', 'GG', 2600, 'title'),
+    ('gl-name-crt', 'CRT magenta', 600, 'name'),
+    ('gl-name-plasma', 'Plasma cyan', 1400, 'name'),
+    ('gl-banner-arcade', 'Arcade row', 2000, 'banner'),
+    ('gl-banner-dungeon', 'Torch dungeon', 2400, 'banner'),
 )
 COSMETICS = {item: {'id': item, 'name': name, 'price': price, 'type': kind} for item, name, price, kind in ITEMS}
 DEFAULT_SLOTS = {'title': 'title-rookie', 'name': None, 'banner': None, 'effect': None}

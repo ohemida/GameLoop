@@ -22,7 +22,7 @@ class Rooms:
             old=(previous or {}).get('games',{}).get(category,{});avoid=old.get('questions',[]);questions=[];refs=[];frames=[]
             if category=='character':
                 for level in LEVELS:
-                    candidates=[(a,c) for a in entries for c in a.get('characters',[]) if not c.get('retired')]
+                    candidates=[(a,c) for a in entries for c in a.get('characters',[])]
                     pool=[(a,c) for a,c in candidates if c['difficulty']==level]
                     if items is not None and len({a['id'] for a,c in pool})<4:pool=candidates
                     randomizer.shuffle(pool);selected=[]

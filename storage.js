@@ -99,7 +99,7 @@ export function validatePack(pack) {
           !c.id ||
           typeof c.name !== 'string' ||
           !safeURL(c.image) ||
-          !(c.retired || ['Easy', 'Medium', 'Hard'].includes(c.difficulty)) ||
+          !['Easy', 'Medium', 'Hard'].includes(c.difficulty) ||
           !Array.isArray(c.aliases)
         )
           throw new Error(`Invalid character: ${a.id}`);

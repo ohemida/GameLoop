@@ -74,6 +74,10 @@ export const COSMETICS = [
     ['gl-title-code', '↑↑↓↓←→←→BA', 900],
     ['gl-title-alone', 'Dangerous to Go Alone', 1500],
     ['gl-title-cake', 'The Cake Is a Lie', 2200],
+    ['gl-title-speedrun', 'Any% Runner', 600],
+    ['gl-title-pause', 'No Pause Needed', 1100],
+    ['gl-title-boss', 'Final Boss', 1800],
+    ['gl-title-gg', 'GG', 2600],
   ].map(item('title')),
   ...[
     ['name-sakura', 'Power-up pink', 300],
@@ -83,6 +87,8 @@ export const COSMETICS = [
     ['name-aurora', 'RGB shimmer', 6000],
     ['gl-name-pipe', 'Pipe green', 400],
     ['gl-name-ring', 'Ring gold', 800],
+    ['gl-name-crt', 'CRT magenta', 600],
+    ['gl-name-plasma', 'Plasma cyan', 1400],
   ].map(item('name')),
   ...[
     ['banner-dusk', 'Title screen', 350],
@@ -93,6 +99,8 @@ export const COSMETICS = [
     ['gl-banner-warp', 'Warp world', 1800],
     ['gl-banner-maze', 'Maze chase', 2600],
     ['gl-banner-blocks', 'Falling blocks', 3400],
+    ['gl-banner-arcade', 'Arcade row', 2000],
+    ['gl-banner-dungeon', 'Torch dungeon', 2400],
   ].map(item('banner')),
   ...[
     ['effect-sparkle', 'Power-up', 500],

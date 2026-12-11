@@ -6,7 +6,7 @@ ROOT=Path(__file__).resolve().parents[1]
 class BugReportTests(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory();self.community=Community(ROOT,Path(self.temp.name)/'bugs.sqlite3');self.bugs=BugReports(self.community)
-        self.payload={'title':'Video never starts','category':'Openings','steps':'Start the opening quiz and unlock video.','expected':'Video plays','actual':'The loading screen stays visible.','diagnostics':{'theme':'mauve','password':'must not store'}}
+        self.payload={'title':'Video never starts','category':'Characters','steps':'Start the opening quiz and unlock video.','expected':'Video plays','actual':'The loading screen stays visible.','diagnostics':{'theme':'mauve','password':'must not store'}}
     def tearDown(self):self.temp.cleanup()
     def test_anonymous_report_persists_and_ignores_unapproved_diagnostics(self):
         result=self.bugs.submit(self.payload,'test')

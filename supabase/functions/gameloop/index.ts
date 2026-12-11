@@ -225,7 +225,6 @@ Deno.serve(async (request) => {
       route === '/api/account/save' ||
       route === '/api/account/picture' ||
       route === '/api/appearance/background' ||
-      route === '/api/my-list' ||
       route === '/api/reminders'
         ? !['GET', 'POST'].includes(method)
         : reads.has(route)
@@ -246,13 +245,11 @@ Deno.serve(async (request) => {
           'General',
           'Screenshots',
           'Characters',
-          'Openings',
-          'Endings',
+          'Artwork',
+          'Covers',
           'Gamedle',
           'Multiplayer',
           'Appearance',
-          'Artwork',
-          'Covers',
         ].includes(p.category)
       )
         throw new GameError('Choose a report category.');

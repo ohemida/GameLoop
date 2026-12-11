@@ -152,11 +152,9 @@ export function shuffled(items, random) {
   return a;
 }
 export const LEVELS = ['Easy', 'Medium', 'Hard'];
-/** Characters that can still be drawn; retired ones (a wrong picture) only stay so saved rounds keep working. */
-export const activeCharacters = (entry) => (entry?.characters || []).filter((c) => !c.retired);
 export function eligible(entry, category) {
   if (category === 'screenshot' || category === 'zoom') return Boolean(entry.screenshots?.length);
-  if (category === 'character') return Boolean(entry.characters?.some((c) => !c.retired) || (entry.characterImage && entry.character));
+  if (category === 'character') return Boolean(entry.characters?.length || (entry.characterImage && entry.character));
   // GameLoop: Artwork (opening) shows official art, Covers (ending) a blurred box cover.
   if (category === 'opening') return Boolean(entry.opening?.images?.length);
   if (category === 'ending') return Boolean(entry.ending?.image);
@@ -177,7 +175,7 @@ export function poolCounts(entries) {
       c.id,
       LEVELS.map((level) =>
         c.id === 'character'
-          ? new Set(entries.flatMap((a) => activeCharacters(a).filter((v) => v.difficulty === level).map((v) => v.id)))
+          ? new Set(entries.flatMap((a) => (a.characters || []).filter((v) => v.difficulty === level).map((v) => v.id)))
               .size
           : entries.filter((a) => eligible(a, c.id) && (a[c.id]?.difficulty || a.difficulty?.[c.id]) === level).length,
       ),
@@ -187,7 +185,7 @@ export function poolCounts(entries) {
 export function practiceCategories(entries) {
   return CATEGORIES.filter(({id}) => {
     if (id === 'character')
-      return new Set(entries.flatMap((entry) => activeCharacters(entry).map((c) => c.id))).size >= 4;
+      return new Set(entries.flatMap((entry) => (entry.characters || []).map((c) => c.id))).size >= 4;
     return entries.filter((entry) => eligible(entry, id)).length >= (id === 'anidle' ? 1 : 3);
   }).map(({id}) => id);
 }
@@ -230,7 +228,7 @@ export function createSession(mode, number, seed, items, packKey = 'starter', pr
       );
     } else if (c.id === 'character') {
       const characters = entries.flatMap((a) =>
-        activeCharacters(a).map((v) => ({id: v.id, animeId: a.id, difficulty: v.difficulty})),
+        (a.characters || []).map((v) => ({id: v.id, animeId: a.id, difficulty: v.difficulty})),
       );
       questions = LEVELS.map((level) => {
         const matching = characters.filter((v) => v.difficulty === level);

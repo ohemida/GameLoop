@@ -11,7 +11,7 @@ export function zoomPoint(seed, index) {
 }
 
 export function createZoomSession(number, seed, entries, packKey, {previous = null, recent = []} = {}) {
-  if (!canPlayZoom(entries)) throw new Error('Zoom requires three game with screenshots.');
+  if (!canPlayZoom(entries)) throw new Error('Zoom requires three games with screenshots.');
   const random = rng(seed + ':zoom');
   const old = new Set(previous?.games?.zoom?.questions || []);
   const shown = new Set(recent);

@@ -12014,3 +12014,32 @@ dialog.scene-dialog .dialog-head {
   width: 2.6rem;
   height: 2.6rem;
 }
+
+/* Added cosmetics: name colours and banners. */
+.gl-name-crt {
+  color: #ff4fd8;
+  text-shadow: 0 0 6px rgba(255, 79, 216, 0.55);
+}
+.gl-name-plasma {
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  background-image: linear-gradient(90deg, #6bf3ff, #3b7bff, #6bf3ff);
+  filter: drop-shadow(0 0 4px rgba(107, 243, 255, 0.45));
+}
+.gl-banner-arcade {
+  --banner: url('assets/cosmetics/gl-banner-arcade.svg') center / cover no-repeat;
+}
+.has-banner.gl-banner-arcade {
+  background-size: auto, cover !important;
+  background-position: 0 0, center !important;
+  background-repeat: no-repeat !important;
+}
+.gl-banner-dungeon {
+  --banner: url('assets/cosmetics/gl-banner-dungeon.svg') center / cover no-repeat;
+}
+.has-banner.gl-banner-dungeon {
+  background-size: auto, cover !important;
+  background-position: 0 0, center !important;
+  background-repeat: no-repeat !important;
+}

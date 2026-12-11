@@ -5,9 +5,8 @@
 // Each character gets a home game: the one of its own wiki's series (never a crossover such as Smash Bros.), then
 // the first release (Cloud Strife: Final Fantasy VII). Every other pool game it appears in is in `works` and earns
 // half points. Up to four characters per game (rejected pictures leave a gap rather than letting an unchecked
-// one in); games without one keep IGDB's. Pictures listed in
-// scripts/character-rejects.json (no character visible, text, places…) are never used. Characters that leave the
-// pool stay as `retired` so saved rounds keep working.
+// one in); games without one keep IGDB's (see the fallback below). Pictures listed in
+// scripts/character-rejects.json (no character visible, text, places…) are never used.
 // Responses are cached in .runtime/pool-build/ (wd_chars.json, wd_types.json, fandom_cache.json).
 //   node scripts/fill_characters.mjs   (then node scripts/split_pool.mjs)
 import {readFile, writeFile, mkdir} from 'node:fs/promises';
@@ -171,17 +170,30 @@ for (const c of candidates) {
   };
   byHome.set(home.id, [...(byHome.get(home.id) || []), character]);
 }
+const byTitle = new Map(pool.anime.map((e) => [e.title, e]));
+const related = (a, b) => !!a && !!b && (a.id === b.id || (!!a.series && a.series === b.series));
+const picks = new Map(pool.anime.map((e) => [e.id, (byHome.get(e.id) || []).sort((a, b) => b.works.length - a.works.length).slice(0, 4).filter((c) => !rejects.has(c.image))]));
+const wikiByName = new Map();
+for (const e of pool.anime) for (const c of picks.get(e.id)) wikiByName.set(c.name.toLowerCase(), [...(wikiByName.get(c.name.toLowerCase()) || []), {e, c}]);
 for (const e of pool.anime) {
-  const wiki = (byHome.get(e.id) || []).sort((a, b) => b.works.length - a.works.length).slice(0, 4).filter((c) => !rejects.has(c.image));
-  const keep = wiki.length ? wiki : e.characters.filter((c) => !c.retired && !rejects.has(c.image));
-  const ids = new Set(keep.map((c) => c.id));
-  e.characters = [...keep, ...e.characters.filter((c) => !ids.has(c.id)).map((c) => ({...c, difficulty: null, retired: 1}))];
+  let keep = picks.get(e.id);
+  if (!keep.length)
+    // IGDB fallback. IGDB merges namesakes (its Olivia is Fire Emblem's and Borderlands'), so a character is kept
+    // only when every game it lists belongs to this game's series; one already drawn from the wiki in the same
+    // series is not repeated, that portrait just gains this game as a work.
+    keep = e.characters.filter((c) => {
+      if (rejects.has(c.image) || !c.works.every((t) => related(byTitle.get(t), e))) return false;
+      const twin = (wikiByName.get(c.name.toLowerCase()) || []).find((w) => related(w.e, e));
+      if (twin) twin.c.works = [...new Set([...twin.c.works, e.title])];
+      return !twin;
+    });
+  e.characters = keep;
   const first = keep[0];
   if (first) Object.assign(e, {character: first.name, characterAliases: first.aliases, characterImage: first.image, popularCharacter: first.name});
   else for (const key of ['character', 'characterAliases', 'characterImage']) delete e[key];
 }
 // Character difficulty follows the rank of their game, so every level has enough faces (as in the pool build).
-const active = pool.anime.flatMap((e) => e.characters.filter((c) => !c.retired));
+const active = pool.anime.flatMap((e) => e.characters);
 active.forEach((c, i) => (c.difficulty = i < active.length / 3 ? 'Easy' : i < (2 * active.length) / 3 ? 'Medium' : 'Hard'));
 await writeFile(poolFile, JSON.stringify(pool) + (raw.endsWith('\n') ? '\n' : ''));
-console.log(`${active.length} characters in ${pool.anime.filter((e) => e.characters.some((c) => !c.retired)).length} games`);
+console.log(`${active.length} characters in ${pool.anime.filter((e) => e.characters.length).length} games`);

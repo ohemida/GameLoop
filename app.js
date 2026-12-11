@@ -54,7 +54,6 @@ import {
   summarizeGamedle,
   ARCHIVE_START,
   sameSeries,
-  activeCharacters,
   characterCredit,
   creditPoints,
   videoBounds,
@@ -263,13 +262,6 @@ async function prepareHints() {
           const text = document.createElement('p');
           text.textContent = error.message;
           note.append(title, text);
-          if (layout.matches('.video-hint-layout')) {
-            const audio = document.createElement('button');
-            audio.className = 'btn secondary small';
-            audio.dataset.action = 'music-mode:audio';
-            audio.textContent = 'Continue with full audio';
-            note.append(audio);
-          }
           layout.prepend(note);
           return;
         }
@@ -369,74 +361,6 @@ function achievementsView() {
         `<li class="${unlocked[item.id] ? 'unlocked' : 'locked'}"><div><strong>${esc(item.name)}</strong><span>${t(unlocked[item.id] ? 'achievements.unlocked' : 'achievements.locked')}</span></div><p>${esc(item.description)}</p>${item.shards ? `<small>◇ ${fmt(item.shards)} Loop Shards</small>` : ''}</li>`,
     )
     .join('')}</ul></section>`;
-}
-const MIN_MY_LIST = 20;
-let myList = {owner: null, entries: [], categories: []};
-let changingMyList = false;
-let myListNote = '';
-let myListError = '';
-function setMyList(owner, ids) {
-  const found = new Set(ids.map((id) => canonicalAnimeId(starter, id)));
-  const entries = starter.anime.filter(({id}) => found.has(id));
-  const signature = Math.floor(rng(entries.map(({id}) => id).join(','))() * 2 ** 32).toString(36);
-  myList = {owner, entries, categories: practiceCategories(entries), key: 'my-list:' + signature};
-}
-async function refreshMyList() {
-  const owner = currentUser?.id;
-  if (!owner) return;
-  myListNote = myListError = '';
-  try {
-    const {ids} = await communityAPI('/api/my-list');
-    if (currentUser?.id === owner) setMyList(owner, ids);
-  } catch {
-    // The full pool remains available.
-  }
-}
-function canUseMyList(mode) {
-  return (
-    myList.owner === currentUser?.id &&
-    myList.entries.length >= MIN_MY_LIST &&
-    (mode === 'infinity' ? myList.categories.length === CATEGORIES.length : myList.categories.length > 0)
-  );
-}
-// My List imports an AniList watch list, which has no games equivalent: GameLoop keeps the code but hides it.
-const MY_LIST_ENABLED = false;
-function myListSettings() {
-  if (!MY_LIST_ENABLED) return '';
-  const count = myList.owner === currentUser?.id ? myList.entries.length : 0;
-  const message =
-    myListNote ||
-    (count
-      ? `${count} matched games.${count < MIN_MY_LIST ? ' You need at least ' + MIN_MY_LIST + ' to play.' : ''}`
-      : '');
-  return `<section class="panel account-settings" id="my-list-settings"><h2>${t('mylist')}</h2><p class="subtle">${t('mylist.description', {count: MIN_MY_LIST})}</p><form class="account-form" data-my-list-form><div class="field"><label for="anilist-username">${t('mylist.username')}</label><input id="anilist-username" name="username" required maxlength="50" autocomplete="off"></div><div class="hero-actions"><button type="submit" class="btn secondary small"${changingMyList ? ' disabled' : ''}>${t('mylist.import')}</button>${count ? button('my-list-clear', 'Remove list', 'btn ghost small', changingMyList ? 'disabled' : '') : ''}</div></form>${myListError ? `<p class="account-error" role="alert">${esc(myListError)}</p>` : ''}<p class="subtle" role="status">${esc(message)}</p></section>`;
-}
-async function changeMyList(action, username) {
-  const owner = currentUser?.id;
-  if (!owner || changingMyList) return;
-  changingMyList = true;
-  myListError = '';
-  myListNote = action === 'clear' ? 'Removing your list…' : t('mylist.importing');
-  render();
-  try {
-    const {ids} = await communityAPI('/api/my-list', {action, username});
-    if (currentUser?.id !== owner) return;
-    setMyList(owner, ids);
-    if (!ids.length) state.useMyList = false;
-    myListNote =
-      action === 'clear'
-        ? t('mylist.removed')
-        : `${myList.entries.length} matched games.${myList.entries.length < MIN_MY_LIST ? ' You need at least ' + MIN_MY_LIST + ' to play.' : ''}`;
-    persist();
-  } catch (error) {
-    if (currentUser?.id === owner) {
-      myListNote = '';
-      myListError = error.message;
-    }
-  } finally {
-    changingMyList = false;
-    if (view === 'account' && currentUser?.id === owner) render();
-  }
 }
 function headerStreak() {
   if (!currentUser) return '';
@@ -566,7 +490,7 @@ function shortcutHelp() {
 function accountView() {
   if (!currentUser)
     return `<section class="community-intro"><img class="community-logo" src="assets/mark.svg" alt="GameLoop original logo"><h1>${t('hub.start.account')}</h1><p>${t('hub.account.copy')}</p><div class="hero-actions">${button('register', 'Create account')}${button('login', 'Sign in', 'btn ghost')}</div></section>${languageSettings()}`;
-  return `<section class="community-intro account-intro${bannerClass(ownLook())}"><span class="mode-label">${t('account.yours')}</span><h1>${nameMarkup(currentUser.username, ownLook(), esc)}</h1><p class="subtle">${currentUser.provider === 'supabase' ? 'Supabase account · Cloud game community' : 'Local account · Stored on this GameLoop server'}</p><p class="profile-infinity-streak">${t('infinity.best')} <strong>${fmt(infinityBest())}</strong></p></section><div class="account-customize">${appearance.accountSections()}</div>${languageSettings()}${myListSettings()}${reminders.view()}${achievementsView()}<section class="panel account-settings"><h2>${t('account')}</h2><p class="subtle">${t('account.public')} Your password is never stored in plain text. ${cloudMode ? 'Quiz progress and custom media stay on this browser.' : 'Solo games and custom media stay on this browser; room progress is shared on the server.'}</p><div class="hero-actions">${button('export-account', 'Download my account data', 'btn ghost small')}${button('logout', 'Sign out', 'btn ghost small')}</div></section><section class="panel account-danger"><h2>${t('account.delete')}</h2><p class="subtle">Permanently removes your account, sessions, and all your leaderboard entries. Your local game progress remains on this device.</p><form data-community-form="delete" class="account-form"><div class="field"><label for="delete-password">${t('account.current.password')}</label><input id="delete-password" name="password" type="password" autocomplete="current-password" minlength="12" maxlength="128" required></div><label class="delete-confirm"><input type="checkbox" name="confirm" required> I want to permanently delete my account and scores.</label><p class="account-error" role="alert" hidden></p><button class="btn ghost" type="submit">Delete my account</button></form></section>`;
+  return `<section class="community-intro account-intro${bannerClass(ownLook())}"><span class="mode-label">${t('account.yours')}</span><h1>${nameMarkup(currentUser.username, ownLook(), esc)}</h1><p class="subtle">${currentUser.provider === 'supabase' ? 'Supabase account · Cloud game community' : 'Local account · Stored on this GameLoop server'}</p><p class="profile-infinity-streak">${t('infinity.best')} <strong>${fmt(infinityBest())}</strong></p></section><div class="account-customize">${appearance.accountSections()}</div>${languageSettings()}${reminders.view()}${achievementsView()}<section class="panel account-settings"><h2>${t('account')}</h2><p class="subtle">${t('account.public')} Your password is never stored in plain text. ${cloudMode ? 'Quiz progress and custom media stay on this browser.' : 'Solo games and custom media stay on this browser; room progress is shared on the server.'}</p><div class="hero-actions">${button('export-account', 'Download my account data', 'btn ghost small')}${button('logout', 'Sign out', 'btn ghost small')}</div></section><section class="panel account-danger"><h2>${t('account.delete')}</h2><p class="subtle">Permanently removes your account, sessions, and all your leaderboard entries. Your local game progress remains on this device.</p><form data-community-form="delete" class="account-form"><div class="field"><label for="delete-password">${t('account.current.password')}</label><input id="delete-password" name="password" type="password" autocomplete="current-password" minlength="12" maxlength="128" required></div><label class="delete-confirm"><input type="checkbox" name="confirm" required> I want to permanently delete my account and scores.</label><p class="account-error" role="alert" hidden></p><button class="btn ghost" type="submit">Delete my account</button></form></section>`;
 }
 function currentShare() {
   const s = session();
@@ -622,7 +546,7 @@ function shareActions() {
   return button('share', 'Share result', 'btn') + button('share-image', 'Download image', 'btn secondary small');
 }
 function scoreButton() {
-  if (isLoop() || isArchive() || isMyList()) return '';
+  if (isLoop() || isArchive()) return '';
   const finished = completedCount(session()) === sessionCategories(session()).length;
   if (remoteDaily()) return finished ? '<span class="reward-claimed">✓ Saved to the leaderboard</span>' : '';
   if (cloudMode)
@@ -831,7 +755,6 @@ async function submitCommunity(form) {
       social.refresh(),
       refreshStreaks(),
       refreshAchievements(),
-      refreshMyList(),
       reminders.refresh(),
     ]);
     dialog.close();
@@ -868,7 +791,6 @@ let starter,
   state = readState(),
   view = 'home',
   selected = null,
-  editing = null,
   toastTimer;
 const packKey = () => pack.key || 'custom';
 const remoteDaily = () => (cloudMode || !!currentUser) && !social.active && state.mode === 'daily';
@@ -876,49 +798,26 @@ const localInfinityStarted = () =>
   Object.values(state.infinity?.games || {}).some(
     (game) => game.scores?.length || game.guesses?.length || game.hints?.length,
   );
-const isMyList = () =>
-  !!currentUser &&
-  !duelUI.active() &&
-  !challengeUI.active() &&
-  !social.active &&
-  ['infinity', 'loop'].includes(state.mode) &&
-  !!state.useMyList &&
-  canUseMyList(state.mode);
 const remoteInfinity = () =>
   !!currentUser &&
   accountChecked &&
   !social.active &&
-  !isMyList() &&
   state.mode === 'infinity' &&
   pack === starter &&
   !localInfinityStarted();
-function practiceSaves() {
-  const saved = state.myListPractice;
-  if (saved?.key !== myList.key || saved?.owner !== myList.owner) {
-    state.myListPractice = {owner: myList.owner, key: myList.key, loops: {}, loopStats: {}};
-  }
-  return state.myListPractice;
-}
 // Infinity rounds have six categories: the five main ones plus Zoom (when the pool has enough scenes).
 function newInfinity(number, entries, key, previous = null, practice = false) {
   return addZoomGame(createSession('infinity', number, uid(), entries, key, previous, practice), entries);
 }
 function createLoopSession(id, number, previous) {
-  const practice = isMyList();
   if (id === ZOOM.id)
-    return createZoomSession(number, uid(), ids(), practice ? myList.key : packKey(), {
+    return createZoomSession(number, uid(), ids(), packKey(), {
       previous,
       recent: state.recentScreenshotStills || [],
     });
-  const next = createSession('loop', number, uid(), ids(), practice ? myList.key : packKey(), previous, practice);
+  const next = createSession('loop', number, uid(), ids(), packKey(), previous);
   next.category = id;
   return next;
-}
-function practiceInfinity() {
-  const saved = practiceSaves();
-  saved.infinity ??= newInfinity(1, myList.entries, myList.key, null, true);
-  // Rounds started before Zoom joined Infinity get it too.
-  return addZoomGame(saved.infinity, myList.entries);
 }
 const infinityBest = () =>
   currentUser
@@ -938,9 +837,7 @@ function recordInfinityAnswer(correct) {
 const isArchive = () => !social.active && state.mode === 'archive' && !!state.pastDay?.session;
 // Archive (past daily quizzes): on the live site the server picks them from the default pool.
 const ids = () =>
-  isMyList()
-    ? myList.entries
-    : duelUI.active() ||
+  duelUI.active() ||
         challengeUI.active() ||
         social.active ||
         remoteDaily() ||
@@ -950,7 +847,7 @@ const ids = () =>
       : pack.anime;
 function animeLookup(entries) {
   const source =
-    entries === starter?.anime || entries === myList?.entries ? starter : entries === pack?.anime ? pack : entries;
+    entries === starter?.anime ? starter : entries === pack?.anime ? pack : entries;
   return catalogIndex(source).byId;
 }
 // Ranked questions (hosted Daily, packs, Hardcore, Duels) arrive masked until answered: the server sends a
@@ -994,24 +891,23 @@ function rejectedPackTitle(value, mode) {
 const cat = (id) => LOOP_CATEGORIES.find((c) => c.id === id);
 function loopCategoryAvailable(id) {
   if (id === ZOOM.id) return canPlayZoom(ids());
-  return !isMyList() || myList.categories.includes(id);
+  return true;
 }
 const isLoop = () => !social.active && state.mode === 'loop';
 // Category loop: endless rounds of a single category (3 questions each, Gamedle 1 game).
 function loopSession(id = selected || state.loopCategory) {
   if (!cat(id)) id = 'screenshot';
-  const practice = isMyList();
-  if (!loopCategoryAvailable(id)) id = practice ? myList.categories[0] : 'screenshot';
-  const loops = practice ? practiceSaves().loops : (state.loops ??= {});
+  if (!loopCategoryAvailable(id)) id = 'screenshot';
+  const loops = (state.loops ??= {});
   let s = loops[id];
-  if ((!practice && !validSession(s)) || s?.category !== id) {
+  if (!validSession(s) || s?.category !== id) {
     s = createLoopSession(id, 1);
     loops[id] = s;
   }
   return s;
 }
 function loopStats(id) {
-  const stats = isMyList() ? practiceSaves().loopStats : (state.loopStats ??= {});
+  const stats = (state.loopStats ??= {});
   return (stats[id] ??= {rounds: 0, best: 0, total: 0});
 }
 function nextLoop() {
@@ -1021,7 +917,7 @@ function nextLoop() {
     toast('Finish this loop round first.');
     return false;
   }
-  const loops = isMyList() ? practiceSaves().loops : state.loops;
+  const loops = state.loops;
   loops[id] = createLoopSession(id, old.number + 1, old);
   persist();
   return true;
@@ -1037,9 +933,7 @@ const session = () =>
         ? loopSession()
         : isArchive()
           ? state.pastDay.session
-          : isMyList()
-            ? practiceInfinity()
-            : remoteInfinity()
+          : remoteInfinity()
               ? cloudInfinity.session || cloudInfinity.placeholder
               : state.infinity;
 function toast(message) {
@@ -1419,15 +1313,7 @@ function modeToolbar() {
     ['challenge', 'Packs & Hardcore', view === 'challenge'],
   ];
   const loopCat = cat(selected || state.loopCategory);
-  const listMode = MY_LIST_ENABLED && ['infinity', 'loop'].includes(state.mode) && !social.active && view !== 'archive';
-  const extra = listMode
-    ? button(
-        'my-list-toggle',
-        (isMyList() ? '✓ ' : '') + t('mylist'),
-        'toolbar-chip' + (isMyList() ? ' selected' : ''),
-        'aria-pressed="' + isMyList() + '" title="Only use games from your AniList"',
-      )
-    : dailyView
+  const extra = dailyView
       ? button(
           'archive',
           '🗓 ' + t('archive'),
@@ -1439,7 +1325,7 @@ function modeToolbar() {
     view === 'archive'
       ? 'Practice · not on the leaderboard'
       : state.mode === 'infinity'
-        ? `Round <strong>${session().number}</strong> · No time limit${isMyList() ? ' · My List practice' : ''}`
+        ? `Round <strong>${session().number}</strong> · No time limit`
         : state.mode === 'loop'
           ? view === 'game'
             ? `${esc(loopCat.name)} loop · Round <strong>${session().number}</strong>`
@@ -1486,12 +1372,11 @@ function nextButton(cls = 'btn') {
     : button('home', 'Back to overview', cls);
 }
 function loopDashboard() {
-  const practice = isMyList();
-  const covers = (practice ? myList.entries : pack.anime).filter((a) => a.cover).slice(0, 8);
+  const covers = pack.anime.filter((a) => a.cover).slice(0, 8);
   const categories = LOOP_CATEGORIES.filter(({id}) => loopCategoryAvailable(id));
   return `${modeToolbar()}<section class="hero hub-hero loop-hero"><div class="hero-copy"><span class="hub-mode">Category loop</span><h1>One category.<br>Endless rounds.</h1><p>Pick a category and keep looping it: three new questions every round (one game for Gamedle). Your Infinity and daily progress stay untouched.</p><div class="hero-actions">${button('play:' + state.loopCategory, state.loops?.[state.loopCategory] ? 'Continue ' + cat(state.loopCategory).name + ' loop' : 'Start ' + cat(state.loopCategory).name + ' loop')}${button('help', 'How to play', 'btn ghost')}</div></div><div class="hub-round-summary"><span>Loop rounds finished</span><strong>${fmt(LOOP_CATEGORIES.reduce((n, c) => n + loopStats(c.id).rounds, 0))}</strong><p>Each category keeps its own round counter, best score and average.</p></div></section><section class="hub-picker" aria-label="Choose a category to loop"><div class="category-grid loop-grid">${categories
     .map((c, index) => {
-      const loop = (practice ? practiceSaves().loops : state.loops)?.[c.id],
+      const loop = state.loops?.[c.id],
         g = loop?.games[c.id],
         stats = loopStats(c.id);
       return `<button class="category-card hub-game-card" data-category="${c.id}" data-action="play:${c.id}">${covers[index] ? `<img class="hub-card-art" ${fastSrc(covers[index].cover, 640, esc)} alt="" loading="lazy" decoding="async">` : ''}<div class="card-top"><span class="category-icon">${catIcon(c.id)}</span><span class="badge">${loop ? 'Round ' + loop.number : c.rounds === 1 ? '1 game / round' : '3 questions / round'}</span></div><div class="hub-card-copy"><h3>${c.id === ZOOM.id ? t('zoom.loop') : localize(c.name) + ' loop'}</h3><p>${localize(c.description)}</p><div class="card-bottom"><span>${stats.rounds ? `Best ${fmt(stats.best)} · ${fmt(stats.rounds)} rounds` : 'Up to ' + fmt(c.max) + ' per round'}</span><strong>${g && (g.scores.length || g.guesses.length) ? 'Continue' : 'Loop'} <span aria-hidden="true">⟳</span></strong></div></div></button>`;
@@ -1623,7 +1508,7 @@ function dashboard() {
     categories = sessionCategories(s),
     first = categories.find((c) => !s.games[c.id].done),
     infinity = state.mode === 'infinity',
-    covers = (isMyList() ? myList.entries : pack.anime).filter((a) => a.cover).slice(0, 8);
+    covers = pack.anime.filter((a) => a.cover).slice(0, 8);
   return `${modeToolbar()}${count === categories.length ? `<div class="completion"><div><h2>${t('game.finish')}</h2><p>${fmt(totalScore(s))} of ${fmt(sessionMax(s))} points. ${infinity ? t('infinity.next.ready') : isArchive() ? 'Practice round from the archive · not on the leaderboard.' : 'A new daily quiz arrives tomorrow.'}</p>${dailyOverall(s)}</div><div class="completion-buttons">${scoreButton()}${infinity ? nextButton() : shareActions()}</div></div>` : ''}<section class="hero hub-hero"><div class="hero-copy"><span class="hub-mode">${infinity ? t('infinity.quiz') : t(remoteDaily() ? 'daily' : 'daily.practice')}</span><h1>${t('hub.head')}</h1><p>${t('hub.copy')}</p><div class="hero-actions">${first ? button(`play:${first.id}`, count ? 'Keep playing' : 'Start playing') : ''}${button('help', 'How to play', 'btn ghost')}</div></div><div class="hub-round-summary"><span>${infinity ? 'Your current loop' : 'Today’s progress'}</span><strong>${fmt(totalScore(s))}<small> / ${fmt(sessionMax(s))} points</small></strong><div class="progress-track" role="progressbar" aria-label="Completed categories" aria-valuemin="0" aria-valuemax="${categories.length}" aria-valuenow="${count}"><i style="width:${Math.round((count / categories.length) * 100)}%"></i></div><p>${count} of ${categories.length} categories complete</p>${infinity ? `<div class="summary-actions">${nextButton('btn secondary small')}</div>` : `<span class="subtle">${t('daily.reset')}</span>`}</div></section><section class="hub-picker" aria-label="Choose your challenge"><div class="category-grid">${categories
     .map((c, index) => {
       const g = s.games[c.id],
@@ -1632,11 +1517,11 @@ function dashboard() {
     })
     .join(
       '',
-    )}${s.games.zoom ? '' : zoomHubCard()}<button type="button" class="hub-create-card" data-action="mode-loop"><span class="hub-create-symbol" aria-hidden="true">⟳</span><h3>Category loop</h3><p>Only screenshots? Only openings? Loop a single category with endless three-question rounds.</p><strong>Start looping <span aria-hidden="true">↗</span></strong></button></div></section>${wrappedBanner()}<section class="hub-community"><div><h2>Same games. Your people.</h2><p>Compare your daily scores or take on the next loop together.</p></div><div>${button('friends', 'Friends', 'btn secondary')}${button('rooms', 'Party & Co-op', 'btn ghost')}</div></section>${social.dailyPanel()}${mediaNotice()}`;
+    )}${s.games.zoom ? '' : zoomHubCard()}<button type="button" class="hub-create-card" data-action="mode-loop"><span class="hub-create-symbol" aria-hidden="true">⟳</span><h3>Category loop</h3><p>Only screenshots? Only characters? Loop a single category with endless three-question rounds.</p><strong>Start looping <span aria-hidden="true">↗</span></strong></button></div></section>${wrappedBanner()}<section class="hub-community"><div><h2>Same games. Your people.</h2><p>Compare your daily scores or take on the next loop together.</p></div><div>${button('friends', 'Friends', 'btn secondary')}${button('rooms', 'Party & Co-op', 'btn ghost')}</div></section>${social.dailyPanel()}${mediaNotice()}`;
 }
 
 function mediaNotice() {
-  const entries = isMyList() ? myList.entries : pack.anime;
+  const entries = pack.anime;
   const counts = catalogIndex(entries).counts;
   return `<aside class="notice"><span>◉</span><span><strong>${entries.length} games in the pool</strong> · ${counts.screenshot.reduce((a, b) => a + b, 0)} screenshot sets · ${counts.character.reduce((a, b) => a + b, 0)} characters · ${counts.opening.reduce((a, b) => a + b, 0) + counts.ending.reduce((a, b) => a + b, 0)} artwork and cover questions. Questions are reshuffled every round. ${button('library', 'Explore the pool', '')}</span></aside>`;
 }
@@ -1665,7 +1550,7 @@ function gameView() {
   else if (freshFinish !== key) freshFinish = null;
   lastGame = {key, done: g.done};
   const overview = g.done && freshFinish !== key;
-  return `${modeToolbar()}<div class="game-heading" data-category="${c.id}"><div><span class="mode-label">${catIcon(c.id)} ${localize(c.name)}</span><h1>${overview ? t('game.result') : localize(c.verb)}</h1><p class="subtle round-meta">${c.id === 'anidle' ? `Guess ${g.attempt} / 22` : `${t('game.question', {current: g.index + 1, total: 3})}`}${state.mode === 'infinity' ? `<span class="infinity-streak" aria-live="polite">${t(currentUser && !remoteInfinity() ? 'practice.streak' : 'infinity.streak')} <strong>${fmt(infinityCurrent())}</strong></span>` : ''}</p></div><div class="game-heading-actions">${isLoop() && !g.done ? button('loop-restart', '↻ New loop', 'btn ghost small', 'title="Throw this round away and start a new one. It will not count in your stats."') : ''}${state.mode === 'infinity' && !social.active && !canAdvance(session()) && hasProgress(session()) ? button('infinity-restart', '↻ Fresh round', 'btn ghost small', 'title="Throw this round away and start a new one. It will not count in your stats."') : ''}${button('help', '?', 'btn ghost small', 'aria-label="Show rules"')}</div></div><div class="game-layout"><section class="game-panel" data-category="${c.id}" aria-label="${esc(localize(c.name))}">${overview ? categorySummary(g) : `${selected === 'screenshot' ? screenshotView(g) : selected === ZOOM.id ? zoomView(g) : selected === 'character' ? characterView(g) : selected === 'anidle' ? anidleView(g) : musicView(g)}${g.scores.length > g.index ? resultView(g) : ''}`}</section></div>`;
+  return `${modeToolbar()}<div class="game-heading" data-category="${c.id}"><div><span class="mode-label">${catIcon(c.id)} ${localize(c.name)}</span><h1>${overview ? t('game.result') : localize(c.verb)}</h1><p class="subtle round-meta">${c.id === 'anidle' ? `Guess ${g.attempt} / 22` : `${t('game.question', {current: g.index + 1, total: 3})}`} <span class="difficulty ${level.toLowerCase()}">${localize(level)}</span>${state.mode === 'infinity' ? `<span class="infinity-streak" aria-live="polite">${t(currentUser && !remoteInfinity() ? 'practice.streak' : 'infinity.streak')} <strong>${fmt(infinityCurrent())}</strong></span>` : ''}</p></div><div class="game-heading-actions">${isLoop() && !g.done ? button('loop-restart', '↻ New loop', 'btn ghost small', 'title="Throw this round away and start a new one. It will not count in your stats."') : ''}${state.mode === 'infinity' && !social.active && !canAdvance(session()) && hasProgress(session()) ? button('infinity-restart', '↻ Fresh round', 'btn ghost small', 'title="Throw this round away and start a new one. It will not count in your stats."') : ''}${button('help', '?', 'btn ghost small', 'aria-label="Show rules"')}</div></div><div class="game-layout"><section class="game-panel" data-category="${c.id}" aria-label="${esc(localize(c.name))}">${overview ? categorySummary(g) : `${selected === 'screenshot' ? screenshotView(g) : selected === ZOOM.id ? zoomView(g) : selected === 'character' ? characterView(g) : selected === 'anidle' ? anidleView(g) : musicView(g)}${g.scores.length > g.index ? resultView(g) : ''}`}</section></div>`;
 }
 const LOCK_ICON =
   '<svg class="hint-lock" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M5 7V5a3 3 0 0 1 6 0v2h.5A1.5 1.5 0 0 1 13 8.5v5a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 3 13.5v-5A1.5 1.5 0 0 1 4.5 7H5Zm1.5 0h3V5a1.5 1.5 0 0 0-3 0v2Z"/></svg>';
@@ -1757,12 +1642,6 @@ function characterView(g) {
     .join(
       '',
     )}</div>${!submitted ? `<div class="answer-form">${submitControls('2,000 for the name · 500 for the game')}</div>` : ''}</form>`;
-}
-function mediaElement(m, videoUnlocked, mode = 'audio', cover = null) {
-  if (!m) return `<p class="media-error">${t('game.track.none')}</p>`;
-  if (mode === 'video' && videoUnlocked && m.video)
-    return `<div class="video-hint-layout ${selected === 'ending' ? 'with-cover' : ''}">${selected === 'ending' && cover ? `<figure class="ending-cover"><img id="${hintResource(cover, 'cover')}" alt="Blurred cover clue"><figcaption>Cover clue</figcaption></figure>` : ''}<div class="media-player"><div class="video-viewport" data-action="media-toggle" title="Click to play or pause"><video class="quiz-video" preload="metadata" playsinline data-start="zero" id="${hintResource(m.video, selected, selected === 'opening' ? m.videoWindow : undefined)}" aria-label="Blurred video clue"></video></div><p class="hint-processing" role="status">Preparing video… You can keep listening to the full audio.</p><div class="video-controls">${button('media-toggle', '▶', 'media-play', 'aria-label="Play video"')}<input id="video-seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Video position"><span id="video-time" class="media-time">0:00</span><label class="volume-label" for="video-volume" aria-label="Video volume">♪</label><input id="video-volume" type="range" min="0" max="1" step="0.01" value="${savedVolume()}" aria-label="Video volume">${button('media-fullscreen', '⛶', 'media-fullscreen', 'aria-label="Fullscreen video"')}</div>${selected === 'opening' ? '<p class="video-window-note" role="status">Loading video window…</p>' : ''}</div></div>`;
-  return `<div class="music-stage full-audio" id="music-stage"><audio controls preload="metadata" controlslist="nodownload" src="${esc(m.audio || m.video)}" aria-label="Full music track"></audio></div>`;
 }
 // GameLoop: the two former music categories are image rounds. Artwork (opening) shows official art and its
 // clue adds a second piece (or a blurred cover); Covers (ending) shows a blurred box cover and its clue sharpens it.
@@ -1920,7 +1799,7 @@ function libraryResults() {
 function libraryCardMetadata(a) {
   return [
     a.screenshots?.length && t('pool.meta.scenes', {count: fmt(a.screenshots.length)}),
-    activeCharacters(a).length && t('pool.meta.characters', {count: fmt(activeCharacters(a).length)}),
+    a.characters?.length && t('pool.meta.characters', {count: fmt(a.characters.length)}),
     a.opening && t('categories.opening'),
     a.ending && t('categories.ending'),
   ]
@@ -1933,16 +1812,9 @@ function libraryCard(a) {
 }
 function libraryDetailView(a) {
   if (!a) return '';
-  const music = ['opening', 'ending']
-    .map((k) =>
-      a[k]?.audio || a[k]?.video
-        ? `<div class="pool-track"><span class="mode-label">${k === 'opening' ? '♫ Opening' : '♪ Ending'}</span><strong>${esc(a[k].song || 'Untitled track')}</strong><small>${esc(a[k].artist || '')}</small>${a[k].audio || a[k].video ? `<audio controls preload="none" controlslist="nodownload" src="${esc(a[k].audio || a[k].video)}"></audio>` : ''}</div>`
-        : '',
-    )
-    .join('');
   return `<div class="pool-detail-backdrop" data-action="library-close"></div><section class="pool-detail" role="dialog" aria-modal="true" aria-labelledby="pool-detail-title"><div class="pool-detail-hero">${a.cover ? `<img class="pool-detail-blur" ${fastSrc(a.cover, 300, esc)} alt="">` : ''}<div class="pool-detail-cover">${a.cover ? `<img ${fastSrc(a.cover, 300, esc)} alt="Cover">` : '<span class="cover-placeholder">▧</span>'}</div><div class="pool-detail-head"><span class="mode-label">${esc([a.year, a.source].filter(Boolean).join(' · '))}</span><h2 id="pool-detail-title">${titleMarkup(a)}</h2><p class="subtle">${esc(a.studio || 'Unknown studio')}${a.score ? ` · ★ ${Number(a.score).toFixed(2)}` : ''}</p><div class="pool-genres">${(a.genres || []).map((g) => `<span>${esc(g)}</span>`).join('')}</div></div>${button('library-close', '✕', 'pool-detail-close', 'aria-label="Close details"')}</div><div class="pool-detail-body">${a.hasSynopsis || a.synopsis ? `<p class="synopsis-clue library-synopsis" data-synopsis-id="${esc(a.id)}">${esc(synopsisText(a))}</p>` : ''}${a.screenshots?.length ? `<h3>Scenes</h3><div class="pool-scenes">${a.screenshots.map((src) => `<img loading="lazy" decoding="async" ${fastSrc(src, 480, esc)} alt="Scene from ${esc(libraryTitle(a))}">`).join('')}</div>` : ''}${
-    activeCharacters(a).length
-      ? `<h3>Characters</h3><div class="pool-characters">${activeCharacters(a)
+    a.characters?.length
+      ? `<h3>Characters</h3><div class="pool-characters">${a.characters
           .slice(0, 12)
           .map(
             (c) =>
@@ -1950,7 +1822,7 @@ function libraryDetailView(a) {
           )
           .join('')}</div>`
       : ''
-  }${music ? `<h3>Music</h3><div class="pool-music">${music}</div>` : ''}<div class="pool-detail-actions">${button('edit:' + a.id, 'Edit media', 'btn ghost small')}${button('library-close', 'Close', 'btn secondary small')}</div></div></section>`;
+  }<div class="pool-detail-actions">${button('library-close', 'Close', 'btn secondary small')}</div></div></section>`;
 }
 function libraryView() {
   const counts = catalogIndex(pack.anime).counts,
@@ -1963,27 +1835,14 @@ function libraryView() {
   const pageButtons = [...new Set([1, libraryPage - 1, libraryPage, libraryPage + 1, pages])]
     .filter((n) => n >= 1 && n <= pages)
     .sort((a, b) => a - b);
-  return `<section class="pool-heading"><div><span class="mode-label">Media pool</span><h1>${t('library.title')}</h1><p>Browse the scenes, characters and music behind your rounds. Heads-up: this page shows answers.</p></div><div class="pool-totals"><div><strong>${fmt(pack.anime.length)}</strong><span>games</span></div><div><strong>${fmt(sum(counts.screenshot))}</strong><span>screenshot sets</span></div><div><strong>${fmt(sum(counts.character))}</strong><span>characters</span></div><div><strong>${fmt(sum(counts.opening) + sum(counts.ending))}</strong><span>art &amp; covers</span></div></div></section><div class="pool-toolbar"><div class="pool-search-field"><span aria-hidden="true">⌕</span><input id="library-search" type="search" value="${esc(libraryQuery)}" placeholder="Search a title, alias or character" autocomplete="off" aria-label="Search games or characters"></div><label class="pool-select"><span>${t('pool.genre')}</span><select id="library-genre"><option value="all">${t('pool.genre.all')}</option>${libraryGenres()
+  return `<section class="pool-heading"><div><span class="mode-label">Media pool</span><h1>${t('library.title')}</h1><p>Browse the screenshots, characters, artwork and covers behind your rounds. Heads-up: this page shows answers.</p></div><div class="pool-totals"><div><strong>${fmt(pack.anime.length)}</strong><span>games</span></div><div><strong>${fmt(sum(counts.screenshot))}</strong><span>screenshot sets</span></div><div><strong>${fmt(sum(counts.character))}</strong><span>characters</span></div><div><strong>${fmt(sum(counts.opening) + sum(counts.ending))}</strong><span>art &amp; covers</span></div></div></section><div class="pool-toolbar"><div class="pool-search-field"><span aria-hidden="true">⌕</span><input id="library-search" type="search" value="${esc(libraryQuery)}" placeholder="Search a title, alias or character" autocomplete="off" aria-label="Search games or characters"></div><label class="pool-select"><span>${t('pool.genre')}</span><select id="library-genre"><option value="all">${t('pool.genre.all')}</option>${libraryGenres()
     .map((g) => `<option value="${esc(g)}" ${libraryGenre === g ? 'selected' : ''}>${esc(g)}</option>`)
     .join(
       '',
-    )}</select></label><label class="pool-select"><span>${t('pool.sort')}</span><select id="library-sort">${LIBRARY_SORTS.map(([id, label]) => `<option value="${id}" ${librarySort === id ? 'selected' : ''}>${label}</option>`).join('')}</select></label></div><div class="pool-chips" role="group" aria-label="Category">${[['all', 'All', ''], ...CATEGORIES.map((c) => [c.id, c.name, catIcon(c.id)])].map(([id, label, icon]) => button('library-cat:' + id, `${icon ? `<span aria-hidden="true">${icon}</span> ` : ''}${label}`, 'pool-chip' + (libraryCategory === id ? ' selected' : ''), `aria-pressed="${libraryCategory === id}"`)).join('')}</div><p class="pool-results-count" id="pool-results">${fmt(filtered.length)} games${pages > 1 ? ` · page ${libraryPage} of ${pages}` : ''}${filteredView ? ` · ${button('clear-library', 'Clear filters', 'link-button')}` : ''}</p><div class="pool-grid">${!visible.length ? `<div class="library-empty" role="status"><h3>${t('pool.no.results')}</h3><p>Try another title or character name, or loosen the filters.</p>${button('clear-library', 'Clear filters', 'btn ghost small')}</div>` : visible.map(libraryCard).join('')}</div>${pages > 1 ? `<nav class="library-pagination" aria-label="Pages">${button('library-page:' + String(libraryPage - 1), '‹', 'btn ghost small', 'aria-label="Previous page" ' + (libraryPage <= 1 ? 'disabled' : ''))}${pageButtons.map((n, i) => `${i && n - pageButtons[i - 1] > 1 ? '<span class="page-gap">…</span>' : ''}${button('library-page:' + n, String(n), 'btn ghost small page-number' + (n === libraryPage ? ' selected' : ''), n === libraryPage ? 'aria-current="page"' : '')}`).join('')}${button('library-page:' + String(libraryPage + 1), '›', 'btn ghost small', 'aria-label="Next page" ' + (libraryPage >= pages ? 'disabled' : ''))}</nav>` : ''}<details class="pool-manage"><summary>Manage media pack · <strong>${esc(pack.name)}</strong></summary><p class="subtle">Export the pool, import your own pack, or go back to the default collection.</p><div class="library-tools">${button('export-pack', 'Export pack', 'btn secondary small')}${button('import-pack', 'Import pack', 'btn ghost small')}${packKey() !== starter.key ? button('restore-pack', 'Restore default pool', 'btn ghost small') : ''}<input type="file" id="import-file" accept="application/json,.json" hidden></div></details>${libraryDetail ? libraryDetailView(anime(libraryDetail)) : ''}${editing ? editorView(anime(editing)) : ''}`;
-}
-function editorView(a) {
-  return `<section class="panel editor" id="media-editor"><div class="section-top"><h2>${titleMarkup(a)}</h2>${button('close-editor', 'Close', 'btn ghost small')}</div><form data-form="editor"><div class="editor-body"><div class="field wide"><label for="screenshots">Screenshot URLs (one per line, up to three)</label><textarea name="screenshots" id="screenshots">${esc(
-    a.screenshots
-      .slice(0, 3)
-      .filter((s) => !s.startsWith('data:'))
-      .join('\n'),
-  )}</textarea><p class="subtle">Or upload images. Empty fields keep the existing media.</p><input class="file-input" type="file" name="screenshot-files" accept="image/png,image/jpeg,image/webp,image/gif" multiple aria-label="Upload screenshots"></div><div class="field wide"><label for="characterImage">Character image URL</label><input id="characterImage" name="characterImage" type="text" value="${esc(a.characterImage?.startsWith('data:') ? '' : a.characterImage || '')}"><input class="file-input" type="file" name="character-file" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="Upload character image"></div>${['opening', 'ending'].map((type) => `<div class="field"><h3 style="margin-bottom:14px">${type === 'opening' ? 'Opening' : 'Ending'}</h3><label for="${type}-audio">Audio URL</label><input id="${type}-audio" name="${type}-audio" value="${esc(a[type]?.audio?.startsWith('data:') ? '' : a[type]?.audio || '')}"><input class="file-input" type="file" name="${type}-audio-file" accept="audio/mpeg,audio/wav,audio/ogg,audio/webm" aria-label="${type}-Upload audio"><label for="${type}-video" style="margin-top:12px">Video URL (optional)</label><input id="${type}-video" name="${type}-video" value="${esc(a[type]?.video?.startsWith('data:') ? '' : a[type]?.video || '')}"><input class="file-input" type="file" name="${type}-video-file" accept="video/mp4,video/webm" aria-label="${type}-Upload video"><div style="margin-top:12px">${button(`preview:${a.id}:${type}`, a[type] ? '▶ Listen to clip' : 'No clip available', 'btn secondary small', a[type] ? '' : 'disabled')}</div></div>`).join('')}<div class="wide window-editor"><h4>Opening: allowed video window</h4><div class="window-fields"><div class="field"><label for="opening-start">Start (seconds)</label><input id="opening-start" name="opening-start" type="number" min="0" step="0.1" placeholder="Automatic: 35 %" value="${a.opening?.videoWindow?.startSeconds ?? ''}"></div><div class="field"><label for="opening-end">End (seconds)</label><input id="opening-end" name="opening-end" type="number" min="0" step="0.1" placeholder="Automatic: 65 %" value="${a.opening?.videoWindow?.endSeconds ?? ''}"></div></div><p>Leave both fields empty for 35–65% of the video. The video clue only plays inside this window. Audio remains complete.</p></div><p class="subtle wide">Hint videos should not reveal the game title. Use media you have permission to use. Each upload is limited to 25 MB and stays on this device. </p><div class="wide"><button class="btn" type="submit">Save media & start new games</button></div></div></form></section>`;
+    )}</select></label><label class="pool-select"><span>${t('pool.sort')}</span><select id="library-sort">${LIBRARY_SORTS.map(([id, label]) => `<option value="${id}" ${librarySort === id ? 'selected' : ''}>${label}</option>`).join('')}</select></label></div><div class="pool-chips" role="group" aria-label="Category">${[['all', 'All', ''], ...CATEGORIES.map((c) => [c.id, c.name, catIcon(c.id)])].map(([id, label, icon]) => button('library-cat:' + id, `${icon ? `<span aria-hidden="true">${icon}</span> ` : ''}${label}`, 'pool-chip' + (libraryCategory === id ? ' selected' : ''), `aria-pressed="${libraryCategory === id}"`)).join('')}</div><p class="pool-results-count" id="pool-results">${fmt(filtered.length)} games${pages > 1 ? ` · page ${libraryPage} of ${pages}` : ''}${filteredView ? ` · ${button('clear-library', 'Clear filters', 'link-button')}` : ''}</p><div class="pool-grid">${!visible.length ? `<div class="library-empty" role="status"><h3>${t('pool.no.results')}</h3><p>Try another title or character name, or loosen the filters.</p>${button('clear-library', 'Clear filters', 'btn ghost small')}</div>` : visible.map(libraryCard).join('')}</div>${pages > 1 ? `<nav class="library-pagination" aria-label="Pages">${button('library-page:' + String(libraryPage - 1), '‹', 'btn ghost small', 'aria-label="Previous page" ' + (libraryPage <= 1 ? 'disabled' : ''))}${pageButtons.map((n, i) => `${i && n - pageButtons[i - 1] > 1 ? '<span class="page-gap">…</span>' : ''}${button('library-page:' + n, String(n), 'btn ghost small page-number' + (n === libraryPage ? ' selected' : ''), n === libraryPage ? 'aria-current="page"' : '')}`).join('')}${button('library-page:' + String(libraryPage + 1), '›', 'btn ghost small', 'aria-label="Next page" ' + (libraryPage >= pages ? 'disabled' : ''))}</nav>` : ''}<details class="pool-manage"><summary>Manage media pack · <strong>${esc(pack.name)}</strong></summary><p class="subtle">Export the pool, import your own pack, or go back to the default collection.</p><div class="library-tools">${button('export-pack', 'Export pack', 'btn secondary small')}${button('import-pack', 'Import pack', 'btn ghost small')}${packKey() !== starter.key ? button('restore-pack', 'Restore default pool', 'btn ghost small') : ''}<input type="file" id="import-file" accept="application/json,.json" hidden></div></details>${libraryDetail ? libraryDetailView(anime(libraryDetail)) : ''}`;
 }
 function render() {
   if (selected === ZOOM.id && !loopCategoryAvailable(ZOOM.id)) selected = state.loopCategory = 'screenshot';
-  if (isMyList() && !loopCategoryAvailable(selected || state.loopCategory)) {
-    selected = null;
-    state.loopCategory = myList.categories[0];
-    if (view === 'game') selected = state.loopCategory;
-  }
   const look = currentUser?.appearance;
   if (look && look !== adoptedLook) {
     adoptedLook = look;
@@ -2218,8 +2077,32 @@ function confirmDialog(title, body, action, label) {
   dialog.innerHTML = `<div class="dialog-head"><h2 id="dialog-title">${title}</h2>${button('close-dialog', '×', '', 'aria-label="Close dialog"')}</div><p>${body}</p><div class="form-actions">${button('close-dialog', 'Cancel', 'btn ghost')}${button(action, label)}</div>`;
   dialog.showModal();
 }
-function help() {
-  dialog.innerHTML = `<div class="dialog-head"><h2 id="dialog-title">${t('help.title')}</h2>${button('close-dialog', '×', '', 'aria-label="Close dialog"')}</div><div class="help-copy"><p>${t('anidle.help.related')}</p><p>${t('zoom.help')}</p><p>${t('infinity.help.round')}</p><h3>Category loop</h3><p>Want only screenshots, or only openings? Switch to <strong>⟳ Category loop</strong> and pick a category. Every loop round has three questions (one game for Gamedle); finish it and start the next round with one click. Each category keeps its own round counter, best score and average, separate from Infinity and the daily quiz.</p><h3>${t('infinity.help.scoring')}</h3><ul><li><strong>Screenshots:</strong> Three questions worth 10,000 points each. Every additional clue costs 2,500 points. Each question has three real scenes, selected randomly.</li><li><strong>Characters:</strong> Three questions with four characters each. Earn 2,000 points for each name and 500 for their game, or 250 for another game the character also appears in. Only the exact game counts as a correct title elsewhere: Grand Theft Auto III is not Grand Theft Auto V. Partial answers count.</li><li><strong>Artwork & Covers:</strong> Three questions per category, worth 5,000 points each. Artwork shows official or concept art; its clue (2,500 points) adds a second artwork, or the cover when there is none. Covers shows a blurred box cover; its clue (2,500 points) makes it sharper.</li><li><strong>Gamedle:</strong> Earn 10,000 points on guesses 1–3, then lose 500 per guess, including skips. You have 22 guesses, with 500 points available on the last. Cover clue at guess 13, synopsis at 18, most popular character at 22. The summary combines evidence from previous guesses.</li></ul><p>In Gamedle, green means a match and amber a secondary tag. Arrows show whether the target year or rating is higher or lower. Ratings are saved catalog values; each guess shows its source. Missing values appear as —.</p><h3>Daily quiz & saves</h3><p>${cloudMode ? 'The daily quiz is the same for everyone, resets at midnight UTC and needs an account: you get one attempt, and the server checks every answer. Infinity and Category loops need no account and are saved in your browser; signed-in players also get a cloud copy.' : 'The Daily resets at midnight UTC. Sign in for one server-checked attempt a day, a leaderboard score and a Daily streak. Guests can play Daily practice, Infinity and Category loops on this device.'}</p></div>`;
+// Rules per category: the in-game ? shows only the category being played; the Help page shows all of them.
+const CATEGORY_RULES = {
+  "screenshot": "Three questions worth 10,000 points each. Every clue shows another screenshot and costs 2,500 points. Each question has three real screenshots, chosen at random.",
+  "character": "Three questions with four characters each. Earn 2,000 points for each name and 500 for their game, or 250 for another game the character also appears in (marked ½). Partial answers count.",
+  "opening": "Three questions worth 5,000 points each. You see official or concept art without the title. Its clue (2,500 points) adds a second artwork, or a blurred cover when there is none.",
+  "ending": "Three questions worth 5,000 points each. You see a blurred box cover. Its clue (2,500 points) makes it sharper.",
+  "anidle": "Earn 10,000 points on guesses 1–3, then lose 500 per guess, including skips. You have 22 guesses, with 500 points available on the last. Cover clue at guess 13, synopsis at 18, most popular character at 22. Green means a match and amber a related tag. Arrows show whether the target year or rating is higher or lower; missing values appear as —. The summary combines everything your guesses revealed.",
+  "zoom": "Three zoomed-in screenshots worth 10,000 points each. Each clue zooms out and costs 2,500 points; the third shows the whole screenshot."
+};
+const helpModeText = () =>
+  state.mode === 'daily'
+    ? (cloudMode ? 'The Daily is the same for everyone and resets at midnight UTC. You get one attempt, and the server checks every answer.' : 'The Daily resets at midnight UTC. Sign in for one server-checked attempt a day, a leaderboard score and a Daily streak.')
+    : state.mode === 'loop'
+      ? 'Category loop: three questions of this category per round (one game in Gamedle). Each category keeps its own round counter, best score and average.'
+      : 'Infinity rounds have six categories worth up to 130,000 points. Play them in any order; finishing all six unlocks the next round. Giving up scores zero for the current question.';
+function help(category = null) {
+  const all = [...CATEGORIES, ZOOM];
+  const shown = category ? all.filter((c) => c.id === category) : all;
+  const rule = (c) => `<li><strong>${catIcon(c.id)} ${esc(localize(c.name))}:</strong> ${CATEGORY_RULES[c.id]}</li>`;
+  const level = category === 'anidle' ? '' : '<p>Every category except Gamedle has one <strong>Easy</strong>, one <strong>Medium</strong> and one <strong>Hard</strong> question, depending on how well known the game is.</p>';
+  const exact = '<p>Only the exact game counts: Grand Theft Auto III is not Grand Theft Auto V.</p>';
+  dialog.innerHTML = `<div class="dialog-head"><h2 id="dialog-title">${category ? esc(localize(shown[0].name)) : t('help.title')}</h2>${button('close-dialog', '×', '', 'aria-label="Close dialog"')}</div><div class="help-copy">${
+    category
+      ? `<ul>${shown.map(rule).join('')}</ul>${exact}${level}<p>${helpModeText()}</p>`
+      : `<h3>${t('infinity.help.scoring')}</h3><ul>${shown.map(rule).join('')}</ul>${exact}${level}<h3>Modes</h3><p><strong>Daily:</strong> ${cloudMode ? 'the same quiz for everyone, reset at midnight UTC. It needs an account: you get one attempt, and the server checks every answer.' : 'reset at midnight UTC. Sign in for one server-checked attempt a day, a leaderboard score and a Daily streak. Guests can play Daily practice.'}</p><p><strong>Infinity:</strong> ${t('infinity.help.round')}</p><p><strong>⟳ Category loop:</strong> only one category, three questions per round (one game in Gamedle), with its own round counter, best score and average.</p><p>Infinity and Category loops need no account and are saved in your browser; signed-in players also get a cloud copy.</p>`
+  }</div>`;
   dialog.showModal();
 }
 function resolveTitle(value) {
@@ -2242,7 +2125,7 @@ function finish(score, answer) {
       stats.total += total;
       stats.best = Math.max(stats.best, total);
     }
-  } else if (!isMyList()) captureRound(state, s, pack.name);
+  } else captureRound(state, s, pack.name);
   if (currentUser && isArchive() && completedCount(s) === sessionCategories(s).length) {
     const owner = currentUser.id;
     communityAPI('/api/achievements/archive', {day: state.pastDay.day, round: s})
@@ -2270,7 +2153,6 @@ async function replacePack(newPack) {
   pack = newPack || starter;
   state.daily = null;
   state.infinity = null;
-  editing = null;
   ensureSessions();
   persist();
   go('library');
@@ -2392,38 +2274,11 @@ async function handleAction(action) {
     await loadLeaderboard();
     return;
   }
-  if (action === 'my-list-clear') {
-    await changeMyList('clear');
-    return;
-  }
   if (action === 'daily-reminder') {
     await reminders.toggle();
     return;
   }
-  if (action === 'my-list-toggle') {
-    if (!currentUser) {
-      authDialog();
-      return;
-    }
-    if (isMyList()) {
-      state.useMyList = false;
-    } else if (canUseMyList(state.mode)) {
-      state.useMyList = true;
-    } else if (myList.entries.length >= MIN_MY_LIST) {
-      const missing = CATEGORIES.filter(({id}) => !myList.categories.includes(id)).map(({name}) => name);
-      toast('This list needs more playable questions for ' + missing.join(', ') + '.');
-      return;
-    } else {
-      go('account');
-      document.querySelector('#my-list-settings')?.scrollIntoView();
-      return;
-    }
-    persist();
-    go('home');
-    return;
-  }
   if (action === 'submit-score') {
-    if (isMyList()) return;
     await publishScore();
     return;
   }
@@ -2434,7 +2289,9 @@ async function handleAction(action) {
     return;
   }
   if (action === 'help') {
-    go('help');
+    // In a game the ? explains that category right there; elsewhere it opens the Help page.
+    if (view === 'game' && selected) help(selected);
+    else go('help');
     return;
   }
   if (action.startsWith('library-page:')) {
@@ -2474,18 +2331,6 @@ async function handleAction(action) {
       onError(error);
     }
     render();
-    return;
-  }
-  if (action.startsWith('music-mode:')) {
-    const g = session().games[selected],
-      mode = action.split(':')[1];
-    if (mode === 'video' && !g.hints.length) return;
-    const answer = app.querySelector('#answer')?.value || '';
-    g.musicMode = mode;
-    persist();
-    render();
-    const field = app.querySelector('#answer');
-    if (field) field.value = answer;
     return;
   }
   if (action === 'media-toggle') {
@@ -2583,7 +2428,7 @@ async function handleAction(action) {
     }
     if (!confirm('Start a new loop round? This round is thrown away and does not count in your loop statistics.'))
       return;
-    const loops = isMyList() ? practiceSaves().loops : state.loops;
+    const loops = state.loops;
     loops[id] = createLoopSession(id, old.number, old);
     persist();
     render();
@@ -2606,8 +2451,7 @@ async function handleAction(action) {
       if (!(await cloudInfinity.act(null, 'restart'))) return;
     } else {
       recordInfinityAnswer(false);
-      const next = newInfinity(s.number, ids(), s.packKey, s, isMyList());
-      (isMyList() ? practiceSaves() : state).infinity = next;
+      state.infinity = newInfinity(s.number, ids(), s.packKey, s);
     }
     persist();
     go('home');
@@ -2629,12 +2473,9 @@ async function handleAction(action) {
       toast('Complete every category first.');
       return;
     }
-    if (!isMyList()) archive(session());
+    archive(session());
     if (remoteInfinity()) {
       if (!(await cloudInfinity.act(null, 'next-round'))) return;
-    } else if (isMyList()) {
-      const previous = session();
-      practiceSaves().infinity = newInfinity(previous.number + 1, ids(), myList.key, previous, true);
     } else {
       const previous = session();
       if (!canAdvance(previous)) throw new Error('Complete every category first.');
@@ -2673,7 +2514,6 @@ async function handleAction(action) {
     const answer = app.querySelector('#answer')?.value || '';
     g.hints.push(n);
     if (selected === 'screenshot' && n < 3) g.activeFrame = n;
-    if (selected === 'opening' || selected === 'ending') g.musicMode = 'video';
     persist();
     render();
     const field = app.querySelector('#answer');
@@ -2695,18 +2535,7 @@ async function handleAction(action) {
     }
     return;
   }
-  if (action.startsWith('edit:')) {
-    editing = action.slice(5);
-    libraryDetail = null;
-    render();
-    document.querySelector('#media-editor')?.scrollIntoView({behavior: 'smooth'});
-    return;
-  }
-  if (action === 'close-editor') {
-    editing = null;
-    render();
-    return;
-  }
+
   if (action.startsWith('preview:')) {
     const [, id, type] = action.split(':'),
       a = anime(id),
@@ -2812,84 +2641,6 @@ async function handleAction(action) {
     await replacePack(null);
   }
 }
-async function fileData(file) {
-  if (file.size > 25 * 1024 * 1024) throw new Error('Each file must be 25 MB or smaller.');
-  return new Promise((resolve, reject) => {
-    const r = new FileReader();
-    r.onload = () => resolve(r.result);
-    r.onerror = () => reject(new Error('Could not read the file.'));
-    r.readAsDataURL(file);
-  });
-}
-async function saveEditor(form) {
-  const data = new FormData(form),
-    newPack = structuredClone(pack),
-    a = newPack.anime.find((a) => a.id === editing);
-  const shots = String(data.get('screenshots'))
-    .split('\n')
-    .map((s) => s.trim())
-    .filter(Boolean);
-  if (shots.length > 3) throw new Error('Use up to three screenshots.');
-  if (shots.length) a.screenshots = shots;
-  const uploads = data.getAll('screenshot-files').filter((f) => f.size);
-  if (uploads.length > 3) throw new Error('Upload up to three screenshots.');
-  if (uploads.length) a.screenshots = await Promise.all(uploads.map(fileData));
-  const character = data.get('character-file');
-  if (character?.size) {
-    a.characterImage = await fileData(character);
-    if (a.characters?.length) a.characters[0].image = a.characterImage;
-  } else if (data.get('characterImage').trim()) a.characterImage = data.get('characterImage').trim();
-  for (const type of ['opening', 'ending']) {
-    let changed = false;
-    const media = {...a[type]};
-    for (const kind of ['audio', 'video']) {
-      const file = data.get(`${type}-${kind}-file`),
-        url = data.get(`${type}-${kind}`).trim();
-      if (file?.size) {
-        media[kind] = await fileData(file);
-        changed = true;
-      } else if (url) {
-        media[kind] = url;
-        changed = true;
-      }
-    }
-    if (changed) {
-      media.demo = false;
-      media.difficulty ??= a.difficulty?.anidle || 'Medium';
-      delete media.notes;
-      a[type] = media;
-    }
-  }
-  const startText = data.get('opening-start')?.trim() || '',
-    endText = data.get('opening-end')?.trim() || '';
-  if (a.opening) {
-    if (startText || endText) {
-      const start = Number(startText),
-        end = Number(endText);
-      if (!startText || !endText || !Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end <= start)
-        throw new Error('Enter a valid start and end in seconds.');
-      if (a.opening.videoDuration && start >= a.opening.videoDuration)
-        throw new Error('The time window starts after the video ends.');
-      a.opening.videoWindow = {startSeconds: start, endSeconds: end};
-    } else a.opening.videoWindow = {startFraction: 0.35, endFraction: 0.65};
-  }
-  newPack.key = uid();
-  newPack.name = packKey() === starter.key ? 'My game media pack' : pack.name;
-  newPack.demo = newPack.anime.some((a) => a.opening?.demo || a.ending?.demo);
-  validatePack(newPack);
-  createSession('infinity', 1, 'validate', newPack.anime, newPack.key);
-  await savePack(newPack);
-  archive(state.daily);
-  archive(state.infinity);
-  pack = newPack;
-  state.daily = null;
-  state.infinity = null;
-  ensureSessions();
-  editing = a.id;
-  render();
-  document.querySelector('#media-editor')?.scrollIntoView();
-  toast('Media saved. New game rounds are ready.');
-}
 async function submit(form) {
   const type = form.dataset.form,
     data = new FormData(form);
@@ -2919,10 +2670,6 @@ async function submit(form) {
   }
   if ((remoteDaily() || remoteInfinity()) && ['anime', 'characters', 'anidle'].includes(type)) {
     await quizAnswer(type, data, remoteDaily() ? cloudDaily : cloudInfinity);
-    return;
-  }
-  if (type === 'editor') {
-    await saveEditor(form);
     return;
   }
   const s = session(),
@@ -3034,7 +2781,6 @@ async function quizAction(action, quiz) {
     if (!(await quiz.act(selected, 'hint', {number: n}))) return true;
     const g = session().games[selected];
     if (selected === 'screenshot' && n < 3) g.activeFrame = n;
-    if (selected === 'opening' || selected === 'ending') g.musicMode = 'video';
     render();
     const field = app.querySelector('#answer');
     if (field) {
@@ -3288,11 +3034,6 @@ app.addEventListener('submit', (e) => {
     duelUI.submit(e.target);
     return;
   }
-  if (e.target.matches('[data-my-list-form]')) {
-    e.preventDefault();
-    changeMyList('import', String(new FormData(e.target).get('username') || '').trim());
-    return;
-  }
   e.preventDefault();
   if (e.target.hasAttribute('data-bug-report')) {
     bugReport.submit(e.target).catch(onError);
@@ -3503,7 +3244,6 @@ async function init() {
       social.refresh(),
       refreshStreaks(),
       refreshAchievements(),
-      refreshMyList(),
       reminders.refresh(),
     ]);
     if (remoteDaily()) render();

@@ -100,6 +100,14 @@ export const COSMETIC_ITEMS = [
   {id: 'gl-effect-rings', type: 'effect', name: 'Ring scatter', price: 1800, description: 'Gold rings burst out of you.'},
   {id: 'gl-effect-1up', type: 'effect', name: '1-UP', price: 2600, description: 'A green 1-UP for every good guess.'},
   {id: 'gl-effect-lines', type: 'effect', name: 'Line clear', price: 3800, description: 'Coloured blocks clear the screen.'},
+  {id: 'gl-title-speedrun', type: 'title', name: 'Any% Runner', price: 600, description: 'Skips every cutscene.'},
+  {id: 'gl-title-pause', type: 'title', name: 'No Pause Needed', price: 1100, description: 'Plays straight through.'},
+  {id: 'gl-title-boss', type: 'title', name: 'Final Boss', price: 1800, description: 'The last name on the leaderboard you want to meet.'},
+  {id: 'gl-title-gg', type: 'title', name: 'GG', price: 2600, description: 'Good game, every game.'},
+  {id: 'gl-name-crt', type: 'name', name: 'CRT magenta', price: 600, description: 'A scanline glow in hot pink.'},
+  {id: 'gl-name-plasma', type: 'name', name: 'Plasma cyan', price: 1400, description: 'Cyan fading into electric blue.'},
+  {id: 'gl-banner-arcade', type: 'banner', name: 'Arcade row', price: 2000, description: 'Three cabinets glowing in the dark.'},
+  {id: 'gl-banner-dungeon', type: 'banner', name: 'Torch dungeon', price: 2400, description: 'Stone walls lit by two torches.'},
 ];
 
 const byId = new Map(COSMETIC_ITEMS.map((item) => [item.id, item]));
