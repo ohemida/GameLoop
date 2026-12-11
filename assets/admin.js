@@ -523,13 +523,14 @@ const NAMES = {
   opening: '♫ Openings',
   ending: '♪ Endings',
   anidle: '◈ Gamedle',
+  zoom: '⌕ Zoom',
 };
 const thumb = (src) => {
   if (!src || !/^https:\/\//.test(src)) return null;
   const img = node('img');
   img.loading = 'lazy';
   img.alt = '';
-  img.src = /^https:\/\/(s4\.anilist\.co|image\.tmdb\.org)\//.test(src)
+  img.src = /^https:\/\/(s4\.anilist\.co|image\.tmdb\.org|images\.igdb\.com)\//.test(src)
     ? `https://wsrv.nl/?url=${encodeURIComponent(src)}&w=160&output=webp`
     : src;
   img.addEventListener(
