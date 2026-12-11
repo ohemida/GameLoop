@@ -490,7 +490,7 @@ function shortcutHelp() {
 function accountView() {
   if (!currentUser)
     return `<section class="community-intro"><img class="community-logo" src="assets/mark.svg" alt="GameLoop original logo"><h1>${t('hub.start.account')}</h1><p>${t('hub.account.copy')}</p><div class="hero-actions">${button('register', 'Create account')}${button('login', 'Sign in', 'btn ghost')}</div></section>${languageSettings()}`;
-  return `<section class="community-intro account-intro${bannerClass(ownLook())}"><span class="mode-label">${t('account.yours')}</span><h1>${nameMarkup(currentUser.username, ownLook(), esc)}</h1><p class="subtle">${currentUser.provider === 'supabase' ? 'Supabase account · Cloud game community' : 'Local account · Stored on this GameLoop server'}</p><p class="profile-infinity-streak">${t('infinity.best')} <strong>${fmt(infinityBest())}</strong></p></section><div class="account-customize">${appearance.accountSections()}</div>${languageSettings()}${reminders.view()}${franchiseProgressView()}${achievementsView()}<section class="panel account-settings"><h2>${t('account')}</h2><p class="subtle">${t('account.public')} Your password is never stored in plain text. ${cloudMode ? 'Quiz progress and custom media stay on this browser.' : 'Solo games and custom media stay on this browser; room progress is shared on the server.'}</p><div class="hero-actions">${button('export-account', 'Download my account data', 'btn ghost small')}${button('logout', 'Sign out', 'btn ghost small')}</div></section><section class="panel account-danger"><h2>${t('account.delete')}</h2><p class="subtle">Permanently removes your account, sessions, and all your leaderboard entries. Your local game progress remains on this device.</p><form data-community-form="delete" class="account-form"><div class="field"><label for="delete-password">${t('account.current.password')}</label><input id="delete-password" name="password" type="password" autocomplete="current-password" minlength="12" maxlength="128" required></div><label class="delete-confirm"><input type="checkbox" name="confirm" required> I want to permanently delete my account and scores.</label><p class="account-error" role="alert" hidden></p><button class="btn ghost" type="submit">Delete my account</button></form></section>`;
+  return `<section class="community-intro account-intro${bannerClass(ownLook())}"><span class="mode-label">${t('account.yours')}</span><h1>${nameMarkup(currentUser.username, ownLook(), esc)}</h1><p class="subtle">${currentUser.provider === 'supabase' ? `Loop account · Also signs you in to <a href="https://ohemida.github.io/AniLoop/">AniLoop</a> and <a href="https://ohemida.github.io/ToonLoop/">ToonLoop</a>` : 'Local account · Stored on this GameLoop server'}</p><p class="profile-infinity-streak">${t('infinity.best')} <strong>${fmt(infinityBest())}</strong></p></section><div class="account-customize">${appearance.accountSections()}</div>${languageSettings()}${reminders.view()}${franchiseProgressView()}${achievementsView()}<section class="panel account-settings"><h2>${t('account')}</h2><p class="subtle">${t('account.public')} Your password is never stored in plain text. ${cloudMode ? 'Quiz progress and custom media stay on this browser.' : 'Solo games and custom media stay on this browser; room progress is shared on the server.'}</p><div class="hero-actions">${button('export-account', 'Download my account data', 'btn ghost small')}${button('logout', 'Sign out', 'btn ghost small')}</div></section><section class="panel account-danger"><h2>${t('account.delete')}</h2><p class="subtle">Permanently removes your account, sessions, and all your leaderboard entries. Your local game progress remains on this device.</p><form data-community-form="delete" class="account-form"><div class="field"><label for="delete-password">${t('account.current.password')}</label><input id="delete-password" name="password" type="password" autocomplete="current-password" minlength="12" maxlength="128" required></div><label class="delete-confirm"><input type="checkbox" name="confirm" required> I want to permanently delete my account and scores.</label><p class="account-error" role="alert" hidden></p><button class="btn ghost" type="submit">Delete my account</button></form></section>`;
 }
 function currentShare() {
   const s = session();
@@ -1296,7 +1296,7 @@ function shell(content) {
     return button(target, localize(label), active ? 'active' : '');
   }).join(
     '',
-  )}${currentUser?.isAdmin ? '<a class="admin-nav-link" href="admin.html">Admin</a>' : ''}</div>${sidebarProgress(s, count)}${social.sidebar()}<div class="header-end">${headerStreak()}<button type="button" class="account-entry" data-action="account" aria-label="${shownUser() ? esc(t('account.settings', {username: shownUser().username})) : t('sign.in.create')}" title="${shownUser() ? esc(shownUser().username) + ' · Account settings' : 'Sign in / create account'}">${avatarMarkup(shownUser()?.username, ownProfileUrl(), esc, ownLook().frame, {variant: 'avatar', initials: shownUser() ? undefined : 'You'})}${shownUser() ? '<span class="account-gear" aria-hidden="true">⚙</span>' : `<span class="account-signin">${t('sign.in')}</span>`}</button>${button('help', '?', 'help-icon', 'aria-label="Open game rules"')}</div></div></header><main class="page" id="main">${subnav()}${content}</main><footer class="footer"><span>GameLoop · Personal project in Austria</span><span>${duelUI.active() ? 'Duel progress saved on the server' : social.active ? 'Room progress saved on the server' : remoteDaily() ? 'Daily progress saved on your account' : 'Solo progress saved on this device'}</span><span class="policy-footer-links footer-help-links"><a href="#library" data-action="library">Media pool</a><a href="#bug-report" data-action="bug-report">Report a bug</a><a href="#privacy" data-action="privacy">Privacy &amp; legal</a></span></footer>`;
+  )}${currentUser?.isAdmin ? '<a class="admin-nav-link" href="admin.html">Admin</a>' : ''}</div>${sidebarProgress(s, count)}${social.sidebar()}<div class="header-end">${headerStreak()}<button type="button" class="account-entry" data-action="account" aria-label="${shownUser() ? esc(t('account.settings', {username: shownUser().username})) : t('sign.in.create')}" title="${shownUser() ? esc(shownUser().username) + ' · Account settings' : 'Sign in / create account'}">${avatarMarkup(shownUser()?.username, ownProfileUrl(), esc, ownLook().frame, {variant: 'avatar', initials: shownUser() ? undefined : 'You'})}${shownUser() ? '<span class="account-gear" aria-hidden="true">⚙</span>' : `<span class="account-signin">${t('sign.in')}</span>`}</button>${button('help', '?', 'help-icon', 'aria-label="Open game rules"')}</div></div></header><main class="page" id="main">${subnav()}${content}</main><footer class="footer"><span>GameLoop · Personal project in Austria</span><span>${duelUI.active() ? 'Duel progress saved on the server' : social.active ? 'Room progress saved on the server' : remoteDaily() ? 'Daily progress saved on your account' : 'Solo progress saved on this device'}</span><span class="policy-footer-links footer-help-links"><a href="#library" data-action="library">Media pool</a><a href="#bug-report" data-action="bug-report">Report a bug</a><a href="#privacy" data-action="privacy">Privacy &amp; legal</a><a href="#support" data-action="support">Support us</a></span><span class="policy-footer-links">More Loops: <a href="https://ohemida.github.io/AniLoop/">AniLoop</a><a href="https://ohemida.github.io/ToonLoop/">ToonLoop</a></span></footer>`;
 }
 function sidebarProgress(s, count) {
   if (isLoop()) {
@@ -2163,6 +2163,11 @@ const helpModeText = () =>
     : state.mode === 'loop'
       ? 'Category loop: three questions of this category per round (one game in Gamedle). Each category keeps its own round counter, best score and average.'
       : 'Infinity rounds have six categories worth up to 130,000 points. Play them in any order; finishing all six unlocks the next round. Giving up scores zero for the current question.';
+// Support us: free ways to help a hobby project, plus the other Loops. Opens over the current page.
+function supportDialog() {
+  dialog.innerHTML = `<div class="dialog-head"><h2 id="dialog-title">Support GameLoop</h2>${button('close-dialog', '×', '', 'aria-label="Close dialog"')}</div><div class="help-copy support-copy"><p>GameLoop is a personal project with no ads and no tracking. Thank you for playing!</p><h3>How you can help</h3><ul><li><strong>Tell a friend.</strong> Share the Daily or challenge someone to a Duel; every new player keeps the leaderboards alive.</li><li><strong>Report what looks wrong.</strong> A wrong picture, a missing alias or a game that should count: use “⚑ Wrong picture?” under a question or ${button('support-bug', 'Report a bug', 'link-button')}.</li><li><strong>Play together.</strong> Add friends, open their profiles and compare your Dailies.</li><li><strong>Try the other Loops.</strong> The same account works on <a href="https://ohemida.github.io/AniLoop/">AniLoop</a> and <a href="https://ohemida.github.io/ToonLoop/">ToonLoop</a>.</li></ul><div class="dialog-actions">${button('support-share', 'Share GameLoop', 'btn')}${button('close-dialog', 'Close', 'btn ghost')}</div></div>`;
+  dialog.showModal();
+}
 function help(category = null) {
   const all = [...CATEGORIES, ZOOM];
   const shown = category ? all.filter((c) => c.id === category) : all;
@@ -2260,6 +2265,28 @@ async function handleAction(action) {
     return;
   }
   if (bugReport.action(action)) return;
+  if (action === 'support') {
+    supportDialog();
+    return;
+  }
+  if (action === 'support-bug') {
+    dialog.close();
+    await handleAction('bug-report');
+    return;
+  }
+  if (action === 'support-share') {
+    const url = location.origin + location.pathname;
+    try {
+      if (navigator.share) await navigator.share({title: document.title, url});
+      else {
+        await navigator.clipboard.writeText(url);
+        toast('Link copied. Thanks for sharing!');
+      }
+    } catch {
+      /* the share sheet was closed */
+    }
+    return;
+  }
   if (action === 'admin-test-mode') {
     if (!currentUser?.isAdmin) return;
     if (testMode) {
