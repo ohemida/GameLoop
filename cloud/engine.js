@@ -318,14 +318,14 @@ export function answerRoom(g, category, index, data, pack, giveup) {
     }
   } else if (!giveup) {
     const value = data.value;
-    check(typeof value === 'string' && value.trim() && value.length <= 300, 'Enter an anime title.');
+    check(typeof value === 'string' && value.trim() && value.length <= 300, 'Enter a game title.');
     const guess = pack.anime.find((a) => matches(value, [a.title])) || pack.anime.find((a) => titleMatches(value, a));
-    check(guess, 'Choose an anime from the suggestions.');
+    check(guess, 'Choose a game from the suggestions.');
     const target = catalog.get(g.questions[index]),
       correct = category === 'anidle' ? sameSeries(guess, target) : titleMatches(value, target);
     Object.assign(answer, {value: guess.title, correct});
     if (category === 'anidle') {
-      check(!g.guesses.some((x) => sameSeries(catalog.get(x.id), guess)), 'This anime has already been guessed.');
+      check(!g.guesses.some((x) => sameSeries(catalog.get(x.id), guess)), 'This game has already been guessed.');
       g.guesses.push({id: guess.id, attempt: g.attempt});
       if (!correct && g.attempt < 22) {
         g.attempt++;

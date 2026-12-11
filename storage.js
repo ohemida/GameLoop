@@ -52,7 +52,7 @@ export function validatePack(pack) {
     pack.anime.length < 4 ||
     pack.anime.length > 50000
   )
-    throw new Error('The pack requires version 1, a name, and 4–50,000 anime.');
+    throw new Error('The pack requires version 1, a name, and 4–50,000 games.');
   const ids = new Set();
   const safeURL = (url) =>
     typeof url === 'string' &&
@@ -68,11 +68,11 @@ export function validatePack(pack) {
     ) ||
     Object.entries(legacy).some(([id, entry]) => entry?.id !== id || !Object.hasOwn(redirects, id))
   ) {
-    throw new Error('Invalid anime redirects.');
+    throw new Error('Invalid game redirects.');
   }
   for (const a of [...pack.anime, ...Object.values(legacy)]) {
     if (!a.id || !/^[a-z0-9_-]+$/i.test(a.id) || ids.has(a.id))
-      throw new Error('Anime IDs must be unique and contain letters, numbers, - or _.');
+      throw new Error('Game IDs must be unique and contain letters, numbers, - or _.');
     ids.add(a.id);
     if (typeof a.title !== 'string' || !a.title.trim()) throw new Error(`Missing title for ${a.id}.`);
     for (const key of ['character', 'studio', 'source', 'synopsis'])

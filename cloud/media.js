@@ -4,7 +4,8 @@
 // Function opens the token, asks wsrv.nl for the cropped/blurred/resized image and streams only that back.
 const encoder = new TextEncoder(),
   decoder = new TextDecoder();
-const ALLOWED_SOURCES = /^https:\/\/(image\.tmdb\.org|s4\.anilist\.co)\//;
+// GameLoop's pool is IGDB only; AniLoop's TMDB/AniList hosts were never used here and blocked every image.
+const ALLOWED_SOURCES = /^https:\/\/images\.igdb\.com\//;
 // Zoom crops are cut from a 1920×1080 copy of the still so even a 4× crop keeps some detail.
 const ZOOM_WIDTH = 1920,
   ZOOM_HEIGHT = 1080;

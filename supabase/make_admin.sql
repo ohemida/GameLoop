@@ -1,4 +1,4 @@
--- Make an GameLoop account an administrator (run once in the Supabase SQL Editor).
+-- Make a GameLoop account an administrator (run once in the Supabase SQL Editor).
 -- Admin rights are stored by account id, so they survive every website or function update.
 -- Replace Insider with your exact GameLoop username if it is different.
 INSERT INTO public.gameloop_admins(user_id)

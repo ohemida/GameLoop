@@ -1422,7 +1422,7 @@ function modeToolbar() {
         'my-list-toggle',
         (isMyList() ? '✓ ' : '') + t('mylist'),
         'toolbar-chip' + (isMyList() ? ' selected' : ''),
-        'aria-pressed="' + isMyList() + '" title="Only use game from your AniList"',
+        'aria-pressed="' + isMyList() + '" title="Only use games from your AniList"',
       )
     : dailyView
       ? button(

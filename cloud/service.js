@@ -1285,7 +1285,7 @@ export class CloudService {
     const day = today(),
       {session} = await this.dailySet(day),
       byId = animeIndex(this.pack);
-    const title = (a) => (a ? a.englishTitle || a.alternativeTitle || a.title : 'Unknown anime'),
+    const title = (a) => (a ? a.englishTitle || a.alternativeTitle || a.title : 'Unknown game'),
       song = (m) => (m ? [m.song, m.artist].filter(Boolean).join(' – ') : '');
     // Game order (Screenshots, Characters, Openings, Endings, Gamedle); the database does not keep key order.
     const categories = sessionCategories(session)

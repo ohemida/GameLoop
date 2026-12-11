@@ -117,10 +117,10 @@ test('a masked session never contains an unanswered answer id', () => {
 });
 
 test('sealed media links hide the source and cannot be forged', async () => {
-  const spec = {u: 'https://image.tmdb.org/t/p/w1280/abc.jpg', s: 'daily:x', crop: [50, 50, 2]};
+  const spec = {u: 'https://images.igdb.com/igdb/image/upload/t_1080p/abc.jpg', s: 'daily:x', crop: [50, 50, 2]};
   const token = await sealMedia('secret', spec);
   assert.equal(token, await sealMedia('secret', spec), 'stable for caching');
-  assert.ok(!token.includes('tmdb') && !Buffer.from(token, 'base64url').toString('latin1').includes('tmdb'));
+  assert.ok(!token.includes('igdb') && !Buffer.from(token, 'base64url').toString('latin1').includes('igdb'));
   assert.deepEqual(await openMedia('secret', token), spec);
   assert.equal(await openMedia('other-secret', token), null);
   assert.equal(await openMedia('secret', token.slice(0, -2) + (token.endsWith('AA') ? 'BB' : 'AA')), null);
@@ -143,7 +143,8 @@ test('zoom crops match the CSS zoom window', () => {
 });
 
 test('the media endpoint streams only the processed image', async () => {
-  const token = await sealMedia('secret', {u: 'https://s4.anilist.co/c.png', w: 200, blur: 12});
+  const cover = 'https://images.igdb.com/igdb/image/upload/t_cover_big/c.jpg';
+  const token = await sealMedia('secret', {u: cover, w: 200, blur: 12});
   let requested = '';
   const fetcher = async (url) => {
     requested = url;
@@ -151,14 +152,12 @@ test('the media endpoint streams only the processed image', async () => {
   };
   const response = await mediaResponse('secret', token, fetcher, {publicUrl: 'https://fn.example/gameloop'});
   assert.equal(response.status, 200);
-  // wsrv.nl refuses AniList, so it gets a server-only raw link to this function to blur.
+  // wsrv.nl accepts IGDB, so it fetches, resizes and blurs the cover directly.
   const via = new URL(requested);
   assert.equal(via.origin, 'https://wsrv.nl');
   assert.equal(via.searchParams.get('blur'), '12');
-  const raw = via.searchParams.get('url').match(/^https:\/\/fn\.example\/gameloop\/media\/(.+)$/)[1];
-  assert.deepEqual(await openMedia('secret', raw), {u: 'https://s4.anilist.co/c.png', raw: true});
-  assert.equal(await upstreamFor(await openMedia('secret', raw), {secret: 'secret'}), 'https://s4.anilist.co/c.png');
-  assert.equal(await upstreamFor({u: 'https://s4.anilist.co/c.png', w: 360}), 'https://s4.anilist.co/c.png');
+  assert.equal(via.searchParams.get('url'), cover);
+  assert.equal(await openMedia('secret', await sealMedia('secret', {u: 'https://s4.anilist.co/c.png'})), null);
   assert.equal(response.headers.get('Access-Control-Allow-Origin'), '*');
   assert.deepEqual([...new Uint8Array(await response.arrayBuffer())], [1, 2, 3]);
   assert.equal((await mediaResponse('secret', 'not-a-token', fetcher)).status, 404);
