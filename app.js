@@ -855,9 +855,21 @@ function animeLookup(entries) {
 // Ranked questions (hosted Daily, packs, Hardcore, Duels) arrive masked until answered: the server sends a
 // placeholder id plus only the clues unlocked so far (cloud/mask.js). Those entries are looked up here first.
 const maskedEntries = new Map();
+// Sealed images come from the small gameloop-media function, which starts much faster than the API.
 const mediaBase = String(
-  runtimeConfig.functionUrl || (runtimeConfig.supabaseUrl ? runtimeConfig.supabaseUrl + '/functions/v1/gameloop' : ''),
+  runtimeConfig.mediaUrl ||
+    (runtimeConfig.supabaseUrl
+      ? runtimeConfig.supabaseUrl.replace(/\/$/, '') + '/functions/v1/gameloop-media'
+      : runtimeConfig.functionUrl || ''),
 ).replace(/\/$/, '');
+// If the media function cannot serve a sealed image, the main API still can: it opens the same tokens.
+function retryMediaImage(img) {
+  const src = img.getAttribute('src') || '';
+  if (!mediaBase.endsWith('-media') || !src.startsWith(mediaBase + '/media/') || img.dataset.mediaRetry) return false;
+  img.dataset.mediaRetry = '1';
+  img.src = String(runtimeConfig.functionUrl || mediaBase.slice(0, -6)).replace(/\/$/, '') + src.slice(mediaBase.length);
+  return true;
+}
 function withMediaBase(value) {
   if (typeof value === 'string') return value.startsWith('/media/') ? mediaBase + value : value;
   if (Array.isArray(value)) return value.map(withMediaBase);
@@ -3281,7 +3293,7 @@ app.addEventListener(
   'error',
   (e) => {
     if (e.target.matches('img')) {
-      if (recoverImage(e.target)) return;
+      if (recoverImage(e.target) || retryMediaImage(e.target)) return;
       if (e.target.dataset.failed) return;
       e.target.dataset.failed = '1';
       if (e.target.matches(LOADING_IMAGES)) loadingBox(e.target).classList.remove('media-loading');

@@ -1,2 +1,5 @@
 [functions.gameloop]
 verify_jwt = false
+
+[functions.gameloop-media]
+verify_jwt = false
